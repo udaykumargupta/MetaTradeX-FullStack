@@ -1,0 +1,163 @@
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { payOrder, getAllOrdersForUser } from "@/State/Order/Action";
+import { getUserWallet } from "@/State/Wallet/Action";
+import { getAssetDetails } from "@/State/Asset/Action";
+import { floorTo, fmtNum, withCommas } from "@/lib/marketData";
+
+// Place a market order with the Spring Boot backend, which fills it at the live best ask (buy) or best bid
+// (sell). A buy is entered as an order value in USD, a sell as a quantity of the coin; the percentage buttons
+// size it from the wallet balance or the holding.
+
+const PCTS = [25, 50, 75, 100];
+
+const OrderPanel = ({ coin, market, stream }) => {
+  const dispatch = useDispatch();
+  const { wallet, asset, order } = useSelector((s) => s);
+  const [side, setSide] = useState("BUY");
+  const [input, setInput] = useState("");
+  const [result, setResult] = useState(null); // { ok, text }
+  const jwt = localStorage.getItem("jwt");
+  const coinId = coin?.id;
+
+  useEffect(() => {
+    if (!coinId) return;
+    dispatch(getUserWallet(jwt));
+    dispatch(getAssetDetails({ coinId, jwt }));
+  }, [coinId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => setInput(""), [side, coinId]);
+
+  const base = market?.base || coin?.symbol?.toUpperCase() || "";
+  const vd = stream.meta?.sizeDecimals ?? market?.vd ?? 6;
+  const fallback = coin?.market_data?.current_price?.usd;
+  const live = stream.book && (side === "BUY" ? stream.book.bestAsk : stream.book.bestBid);
+  const price = Number(live || fallback) || 0;
+  const balance = Number(wallet.userWallet?.balance) || 0;
+  const held = asset.assetDetails; // the last coin asked for: only this coin's counts
+  const holding = coinId && held && held.coin?.id === coinId ? Number(held.quantity) || 0 : 0;
+
+  const amount = Number(input) || 0;
+  const qty = side === "BUY" ? (price ? floorTo(amount / price, vd) : 0) : floorTo(amount, vd);
+  const value = side === "BUY" ? amount : qty * price;
+  const error =
+    side === "BUY"
+      ? amount > balance
+        ? "Insufficient balance"
+        : null
+      : qty > holding
+        ? `You hold ${fmtNum(holding, vd)} ${base}`
+        : null;
+  const canSubmit = !order.loading && qty > 0 && price > 0 && !error;
+
+  const fill = (pct) => {
+    if (side === "BUY") setInput(String(floorTo((balance * pct) / 100, 2)));
+    else setInput(String(floorTo((holding * pct) / 100, vd)));
+  };
+
+  const submit = () => {
+    setResult(null);
+    dispatch(
+      payOrder({
+        jwt,
+        amount: value,
+        orderData: { coinId, quantity: qty, orderType: side },
+        handleClose: () => {
+          setResult({ ok: true, text: `${side === "BUY" ? "Bought" : "Sold"} ${fmtNum(qty, vd)} ${base}` });
+          setInput("");
+          dispatch(getUserWallet(jwt));
+          dispatch(getAssetDetails({ coinId, jwt }));
+          dispatch(getAllOrdersForUser({ jwt }));
+        },
+      })
+    );
+  };
+
+  useEffect(() => {
+    if (order.error) setResult({ ok: false, text: "The order failed. Check your balance and try again." });
+  }, [order.error]);
+
+  const buy = side === "BUY";
+  return (
+    <div className="flex flex-col gap-4 p-4 text-[12px] tabular-nums">
+      <div className="grid grid-cols-2 bg-[#1e2027] rounded-md p-0.5">
+        {["BUY", "SELL"].map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => setSide(s)}
+            className={`h-8 rounded text-[13px] font-semibold ${
+              side === s ? (s === "BUY" ? "bg-[#20b26c] text-white" : "bg-[#ef454a] text-white") : "text-[#adb1b8]"
+            }`}
+          >
+            {s === "BUY" ? "Buy" : "Sell"}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex gap-4 text-[13px]">
+        <span className="text-[#f7a600] font-medium border-b-2 border-[#f7a600] pb-1">Market</span>
+      </div>
+
+      <div className="flex justify-between text-[#71757a]">
+        <span>Available</span>
+        <span className="text-[#eaecef]">{buy ? `${fmtNum(balance, 2)} USD` : `${fmtNum(holding, vd)} ${base}`}</span>
+      </div>
+
+      <label className="flex items-center rounded-md bg-[#1e2027] border border-transparent focus-within:border-[#f7a600] px-3 h-10">
+        <span className="text-[#71757a] mr-2 shrink-0">{buy ? "Order Value" : "Quantity"}</span>
+        <input
+          type="number"
+          inputMode="decimal"
+          min="0"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          className="flex-1 min-w-0 bg-transparent text-right text-[#eaecef] outline-none [appearance:textfield]"
+          placeholder="0"
+        />
+        <span className="ml-2 text-[#eaecef]">{buy ? "USD" : base}</span>
+      </label>
+
+      <div className="grid grid-cols-4 gap-1">
+        {PCTS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => fill(p)}
+            className="h-6 rounded bg-[#1e2027] text-[#adb1b8] hover:text-[#eaecef]"
+          >
+            {p}%
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-1.5 text-[#71757a]">
+        <div className="flex justify-between">
+          <span>{live ? (buy ? "Best ask" : "Best bid") : "Price"}</span>
+          <span className="text-[#eaecef]">{live ? withCommas(live) : price ? `$${fmtNum(price, 2)}` : "--"}</span>
+        </div>
+        <div className="flex justify-between">
+          <span>{buy ? "Est. quantity" : "Est. value"}</span>
+          <span className="text-[#eaecef]">{buy ? `${fmtNum(qty, vd)} ${base}` : `${fmtNum(value, 2)} USD`}</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        disabled={!canSubmit}
+        onClick={submit}
+        className={`h-10 rounded-md text-[14px] font-semibold text-white disabled:opacity-40 ${buy ? "bg-[#20b26c]" : "bg-[#ef454a]"}`}
+      >
+        {order.loading ? "Placing…" : `${buy ? "Buy" : "Sell"} ${base}`}
+      </button>
+      {(error || result) && (
+        <p className={error || !result.ok ? "text-[#ef454a]" : "text-[#20b26c]"}>{error || result.text}</p>
+      )}
+      <p className="text-[11px] text-[#5e6673]">
+        Market orders fill at the live {buy ? "best ask" : "best bid"} when the order reaches the server.
+      </p>
+    </div>
+  );
+};
+
+export default OrderPanel;
