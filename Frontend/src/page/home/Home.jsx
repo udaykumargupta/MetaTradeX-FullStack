@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import AssetTable from "./AssetTable";
 import CoinChart from "@/components/CoinChart";
+import useLivePrice from "@/hooks/useLivePrice";
+import { formatPrice } from "@/lib/chartMarket";
 import { Avatar } from "@/components/ui/avatar";
 import { AvatarImage } from "@radix-ui/react-avatar";
 import { Cross1Icon, DotIcon } from "@radix-ui/react-icons";
@@ -33,6 +35,7 @@ const Home = () => {
   };
   const selectedCoin = coin.coinList.find(item => item.id === selectedCoinId) || 
                        coin.top50.find(item => item.id === selectedCoinId);
+  const live = useLivePrice(selectedCoin?.symbol); // the chart's market: its live price and 24 h change
   const chatResponse = useSelector((store) => store.chatbox.response);
   const dispatch = useDispatch();
 
@@ -222,15 +225,29 @@ const Home = () => {
                 <DotIcon className="text-gray-400" />
                 <p className="text-gray-400">{selectedCoin.name}</p>
               </div>
-              <div className="flex items-end gap-2">
-                <p className="text-xl font-bold">
-                  ${selectedCoin.current_price.toLocaleString()}
-                </p>
-                <p className={selectedCoin.price_change_percentage_24h > 0 ? "text-green-600" : "text-red-600"}>
-                  <span>{selectedCoin.price_change_24h.toLocaleString()}</span>
-                  <span>({selectedCoin.price_change_percentage_24h.toFixed(2)}%)</span>
-                </p>
-              </div>
+              {live.market && live.price !== null ? (
+                <div className="flex items-end gap-2">
+                  <p className="text-xl font-bold" title={`${live.market.symbol}, live`}>
+                    ${formatPrice(live.price, live.market.pd)}
+                  </p>
+                  {live.change !== null && (
+                    <p className={live.change >= 0 ? "text-green-600" : "text-red-600"}>
+                      {live.change >= 0 ? "+" : ""}
+                      {live.change.toFixed(2)}% <span className="text-gray-400 text-sm">24h</span>
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-end gap-2">
+                  <p className="text-xl font-bold">
+                    ${selectedCoin.current_price.toLocaleString()}
+                  </p>
+                  <p className={selectedCoin.price_change_percentage_24h > 0 ? "text-green-600" : "text-red-600"}>
+                    <span>{selectedCoin.price_change_24h.toLocaleString()}</span>
+                    <span>({selectedCoin.price_change_percentage_24h.toFixed(2)}%)</span>
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         )}
