@@ -1,308 +1,287 @@
-import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { Cross1Icon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
+import { MessageCircle } from "lucide-react";
 import AssetTable from "./AssetTable";
+import { fmtUsd as usd } from "@/lib/marketData";
+import MarketOverview from "./MarketOverview";
 import CoinChart from "@/components/CoinChart";
 import useLivePrice from "@/hooks/useLivePrice";
 import { formatPrice } from "@/lib/chartMarket";
-import { Avatar } from "@/components/ui/avatar";
-import { AvatarImage } from "@radix-ui/react-avatar";
-import { Cross1Icon, DotIcon } from "@radix-ui/react-icons";
-import { MessageCircle } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { useDispatch, useSelector } from "react-redux";
 import { getCoinList, getTop50CoinList } from "@/State/Coin/Action";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { fetchCoinDetails } from "@/State/Chatbot/Action";
 
+// The markets page, exchange style: overview cards, then the markets table (tabs, search, sortable columns,
+// pages) beside the selected coin's live chart, and the crypto chat assistant.
+
 const ITEMS_PER_PAGE = 10;
+const TABS = [
+  ["all", "All"],
+  ["Top50", "Top 50"],
+  ["TopGainers", "Top Gainers"],
+  ["TopLosers", "Top Losers"],
+];
+
+const byChange = (list, dir) =>
+  [...list].sort((a, b) => dir * (b.price_change_percentage_24h - a.price_change_percentage_24h));
 
 const Home = () => {
-  const [category, setCategory] = useState("all");
-  const [inputValue, setInputValue] = useState("");
-  const [isBotRelease, setIsBotRelease] = useState(false);
-  const { coin } = useSelector((store) => store);
-  const [selectedCoinId, setSelectedCoinId] = useState("bitcoin");
-    const handleCoinClick = (coinId) => {
-    setSelectedCoinId(coinId);
-  };
-  const selectedCoin = coin.coinList.find(item => item.id === selectedCoinId) || 
-                       coin.top50.find(item => item.id === selectedCoinId);
-  const live = useLivePrice(selectedCoin?.symbol); // the chart's market: its live price and 24 h change
-  const chatResponse = useSelector((store) => store.chatbox.response);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { coin } = useSelector((store) => store);
+  const chatResponse = useSelector((store) => store.chatbox.response);
 
-  const [chatHistory, setChatHistory] = useState([]); // State to keep chat history
-
+  const [category, setCategory] = useState("all");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState({ key: null, dir: "desc" });
   const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = Math.ceil(
-    (category === "all" ? coin.coinList.length : coin.top50.length) / ITEMS_PER_PAGE
-  );
+  const [selectedCoinId, setSelectedCoinId] = useState("bitcoin");
 
-  const handleBotRelease = () => setIsBotRelease(!isBotRelease);
+  const [isBotRelease, setIsBotRelease] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+  const [chatHistory, setChatHistory] = useState([]);
+
+  useEffect(() => {
+    dispatch(getCoinList(1));
+    dispatch(getTop50CoinList());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (chatResponse) setChatHistory((h) => [...h, { sender: "bot", message: chatResponse.message }]);
+  }, [chatResponse]);
+
+  const list = useMemo(() => {
+    let rows =
+      category === "Top50"
+        ? coin.top50
+        : category === "TopGainers"
+          ? byChange(coin.coinList, 1)
+          : category === "TopLosers"
+            ? byChange(coin.coinList, -1)
+            : coin.coinList;
+    const q = query.trim().toLowerCase();
+    if (q) rows = rows.filter((c) => c.name?.toLowerCase().includes(q) || c.symbol?.toLowerCase().includes(q));
+    if (sort.key) {
+      const d = sort.dir === "asc" ? 1 : -1;
+      rows = [...rows].sort((a, b) => d * ((Number(a[sort.key]) || 0) - (Number(b[sort.key]) || 0)));
+    }
+    return rows;
+  }, [category, query, sort, coin.coinList, coin.top50]);
+
+  const totalPages = Math.max(1, Math.ceil(list.length / ITEMS_PER_PAGE));
+  const page = Math.min(currentPage, totalPages);
+  const pageRows = list.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+
+  const selectedCoin =
+    coin.coinList.find((c) => c.id === selectedCoinId) || coin.top50.find((c) => c.id === selectedCoinId);
+  const live = useLivePrice(selectedCoin?.symbol); // the chart's market: its live price and 24 h change
 
   const handleCategory = (value) => {
     setCategory(value);
     setCurrentPage(1);
-
-    if (value === "TopGainers") {
-      const gainers = getSortedGainers(coin.coinList);
-      if (gainers.length > 0) {
-        setSelectedCoinId(gainers[0].id);
-      }
-    } else if (value === "TopLosers") {
-      const losers = getSortedLosers(coin.coinList);
-      if (losers.length > 0) {
-        setSelectedCoinId(losers[0].id);
-      }
-    } else if (value === "Top50") {
-      // The top50 list is already sorted by market cap from the API
-      if (coin.top50.length > 0) {
-        // Set the chart to the #1 coin (e.g., Bitcoin)
-        setSelectedCoinId(coin.top50[0].id);
-      }
-    }
+    const first =
+      value === "TopGainers"
+        ? byChange(coin.coinList, 1)[0]
+        : value === "TopLosers"
+          ? byChange(coin.coinList, -1)[0]
+          : value === "Top50"
+            ? coin.top50[0]
+            : null;
+    if (first) setSelectedCoinId(first.id);
   };
 
-  const handleChange = (e) => {
-    setInputValue(e.target.value);
+  // Newest sort first descending, then ascending, then back to the list's own order.
+  const handleSort = (key) => {
+    setCurrentPage(1);
+    setSort((s) => (s.key !== key ? { key, dir: "desc" } : s.dir === "desc" ? { key, dir: "asc" } : { key: null, dir: "desc" }));
   };
 
   const handleKeyPress = (event) => {
     if (event.key === "Enter" && inputValue.trim()) {
-      // Add user input to chat history
-      setChatHistory([...chatHistory, { sender: "user", message: inputValue }]);
-      
-      // Dispatch the action to fetch coin details
+      setChatHistory((h) => [...h, { sender: "user", message: inputValue }]);
       dispatch(fetchCoinDetails(inputValue));
-      setInputValue(""); // Clear input after submission
+      setInputValue("");
     }
   };
 
-  // Append bot response to the chat history
-  useEffect(() => {
-    if (chatResponse) {
-      setChatHistory([...chatHistory, { sender: "bot", message: chatResponse.message }]);
-    }
-  }, [chatResponse]);
-
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
-
-  // Fetch coin data
-  useEffect(() => {
-    dispatch(getTop50CoinList());
-  }, [category]);
-
-  useEffect(() => {
-    dispatch(getCoinList(1));
-  }, []);
-
-  const getSortedLosers = (coinList) => {
-    return [...coinList].sort(
-      (a, b) => a.price_change_percentage_24h - b.price_change_percentage_24h
-    );
-  };
-
-  const getSortedGainers = (coinList) => {
-    return [...coinList].sort(
-      (a, b) => b.price_change_percentage_24h - a.price_change_percentage_24h
-    );
-  };
-
-  const paginatedData = (
-    category === "all"
-      ? coin.coinList
-      : category === "Top50"
-      ? coin.top50
-      : category === "TopLosers"
-      ? getSortedLosers(coin.coinList)
-      : category === "TopGainers"
-      ? getSortedGainers(coin.coinList)
-      : coin.coinList
-  ).slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
-
+  const pct = live.market && live.change !== null ? live.change : selectedCoin?.price_change_percentage_24h;
   return (
-    <div className="relative">
-      <div className="lg:flex">
-        <div className="lg:w-[50%] lg:border-r">
-          <div className="p-3 flex items-center gap-4">
-            <Button
-              onClick={() => handleCategory("all")}
-              variant={category === "all" ? "default" : "outline"}
-              className="rounded-full"
-            >
-              All
-            </Button>
+    <div className="min-h-[calc(100vh-4rem)] bg-[#0b0b0f] p-1 flex flex-col gap-1">
+      <MarketOverview coins={coin.coinList} onSelect={setSelectedCoinId} />
 
-            <Button
-              onClick={() => handleCategory("Top50")}
-              variant={category === "Top50" ? "default" : "outline"}
-              className="rounded-full"
-            >
-              Top 50
-            </Button>
-
-            <Button
-              onClick={() => handleCategory("TopGainers")}
-              variant={category === "TopGainers" ? "default" : "outline"}
-              className="rounded-full"
-            >
-              Top Gainers
-            </Button>
-
-            <Button
-              onClick={() => handleCategory("TopLosers")}
-              variant={category === "TopLosers" ? "default" : "outline"}
-              className="rounded-full"
-            >
-              Top Losers
-            </Button>
-          </div>
-
-          <AssetTable coin={paginatedData} category={category} onCoinClick={handleCoinClick} />
-
-          <div className="mt-4">
-            <Pagination>
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    href="#"
-                    onClick={handlePreviousPage}
-                    disabled={currentPage === 1}
-                  />
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationLink href="#">Page {currentPage}</PaginationLink>
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationEllipsis />
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext
-                    href="#"
-                    onClick={handleNextPage}
-                    disabled={currentPage === totalPages}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
-        </div>
-
-      <div className="lg:w-[50%] p-5">
-        
-        {/* Pass the dynamic ID to the chart */}
-        <CoinChart coinId={selectedCoinId} symbol={selectedCoin?.symbol} />
-
-        {/* Check if selectedCoin exists before trying to render it */}
-        {selectedCoin && (
-          <div className="flex gap-5 items-center">
-            <div>
-              <Avatar>
-                <AvatarImage src={selectedCoin.image} />
-              </Avatar>
+      <div className="grid gap-1 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section className="bg-[#101014] rounded-md flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-3">
+            <div className="flex gap-5" role="tablist">
+              {TABS.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={category === id}
+                  onClick={() => handleCategory(id)}
+                  className={`h-9 text-[14px] font-medium border-b-2 ${
+                    category === id
+                      ? "text-[#eaecef] border-[#f7a600]"
+                      : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <p>{selectedCoin.symbol.toUpperCase()}</p>
-                <DotIcon className="text-gray-400" />
-                <p className="text-gray-400">{selectedCoin.name}</p>
+            <label className="flex items-center gap-2 h-8 w-48 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#f7a600]">
+              <MagnifyingGlassIcon className="h-4 w-4 text-[#71757a] shrink-0" />
+              <input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search"
+                aria-label="Filter coins"
+                className="flex-1 min-w-0 bg-transparent text-[13px] text-[#eaecef] placeholder-[#71757a] outline-none"
+              />
+            </label>
+          </div>
+
+          <AssetTable
+            coins={pageRows}
+            selectedId={selectedCoinId}
+            onSelect={setSelectedCoinId}
+            sort={sort}
+            onSort={handleSort}
+            loading={coin.loading || coin.coinList.length === 0}
+          />
+
+          <div className="flex items-center justify-end gap-1 px-4 py-3 text-[13px]">
+            <button
+              type="button"
+              aria-label="Previous page"
+              disabled={page === 1}
+              onClick={() => setCurrentPage(page - 1)}
+              className="h-7 w-7 rounded text-[#adb1b8] hover:bg-white/5 disabled:opacity-30"
+            >
+              ‹
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                type="button"
+                aria-current={n === page ? "page" : undefined}
+                onClick={() => setCurrentPage(n)}
+                className={`h-7 min-w-7 px-2 rounded ${
+                  n === page ? "bg-[#f7a600] text-[#101014] font-semibold" : "text-[#adb1b8] hover:bg-white/5"
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+            <button
+              type="button"
+              aria-label="Next page"
+              disabled={page === totalPages}
+              onClick={() => setCurrentPage(page + 1)}
+              className="h-7 w-7 rounded text-[#adb1b8] hover:bg-white/5 disabled:opacity-30"
+            >
+              ›
+            </button>
+          </div>
+        </section>
+
+        <section className="bg-[#101014] rounded-md xl:sticky xl:top-[4.25rem] self-start w-full">
+          <div className="flex items-center justify-between gap-4 px-4 h-16">
+            {selectedCoin ? (
+              <div className="flex items-center gap-3 min-w-0 tabular-nums">
+                <img src={selectedCoin.image} alt="" className="h-7 w-7 rounded-full" />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[15px] font-semibold text-[#eaecef]">
+                    {selectedCoin.symbol.toUpperCase()}
+                    <span className="text-[#71757a] font-normal">/USD</span>
+                    <span className="ml-2 text-[12px] font-normal text-[#71757a]">{selectedCoin.name}</span>
+                  </span>
+                  <span className="flex items-baseline gap-2">
+                    <span className="text-[18px] font-semibold text-[#eaecef]" title={live.market ? `${live.market.symbol}, live` : "CoinGecko"}>
+                      {live.market && live.price !== null
+                        ? `$${formatPrice(live.price, live.market.pd)}`
+                        : `$${usd(selectedCoin.current_price)}`}
+                    </span>
+                    {Number.isFinite(Number(pct)) && (
+                      <span className={`text-[13px] ${pct >= 0 ? "text-[#20b26c]" : "text-[#ef454a]"}`}>
+                        {pct >= 0 ? "+" : ""}
+                        {Number(pct).toFixed(2)}% <span className="text-[#71757a]">24h</span>
+                      </span>
+                    )}
+                  </span>
+                </div>
               </div>
-              {live.market && live.price !== null ? (
-                <div className="flex items-end gap-2">
-                  <p className="text-xl font-bold" title={`${live.market.symbol}, live`}>
-                    ${formatPrice(live.price, live.market.pd)}
-                  </p>
-                  {live.change !== null && (
-                    <p className={live.change >= 0 ? "text-green-600" : "text-red-600"}>
-                      {live.change >= 0 ? "+" : ""}
-                      {live.change.toFixed(2)}% <span className="text-gray-400 text-sm">24h</span>
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-end gap-2">
-                  <p className="text-xl font-bold">
-                    ${selectedCoin.current_price.toLocaleString()}
-                  </p>
-                  <p className={selectedCoin.price_change_percentage_24h > 0 ? "text-green-600" : "text-red-600"}>
-                    <span>{selectedCoin.price_change_24h.toLocaleString()}</span>
-                    <span>({selectedCoin.price_change_percentage_24h.toFixed(2)}%)</span>
-                  </p>
-                </div>
-              )}
-            </div>
+            ) : (
+              <span className="text-[#71757a] text-[13px]">Loading…</span>
+            )}
+            <button
+              type="button"
+              disabled={!selectedCoin}
+              onClick={() => navigate(`/market/${selectedCoinId}`)}
+              className="h-8 px-5 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a] disabled:opacity-40 shrink-0"
+            >
+              Trade
+            </button>
           </div>
-        )}
-      </div>
+          <CoinChart coinId={selectedCoinId} symbol={selectedCoin?.symbol} height={520} />
+        </section>
       </div>
 
-      {/* Chat Bot */}
-      <section className="absolute bottom-5 right-5 z-40 flex flex-col justify-end items-end gap-2">
+      {/* Chat bot */}
+      <section className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2">
         {isBotRelease && (
-          <div className="rounded-md w-[20rem] md:w-[25rem] lg:w-[25rem] h-[70vh] bg-slate-900">
-            <div className="flex justify-between items-center border-b px-6 h-[12%]">
-              <p className="text-green-100" >Chat Bot</p>
-              <Button onClick={handleBotRelease} variant="ghost" size="icon">
+          <div className="flex flex-col w-[20rem] md:w-[25rem] h-[70vh] rounded-lg bg-[#17181e] border border-[#2a2d35] shadow-2xl overflow-hidden">
+            <div className="flex justify-between items-center px-4 h-12 border-b border-[#2a2d35]">
+              <p className="text-[14px] font-semibold text-[#eaecef]">Crypto Assistant</p>
+              <button
+                type="button"
+                aria-label="Close chat"
+                onClick={() => setIsBotRelease(false)}
+                className="h-8 w-8 flex items-center justify-center rounded text-[#adb1b8] hover:bg-white/5"
+              >
                 <Cross1Icon />
-              </Button>
+              </button>
             </div>
-
-            <div className="h-[76%] flex flex-col overflow-y-auto gap-5 px-5 py-2 scroll-container">
-              <div className="self-start -pb-5 w-auto">
-                <div className="justify-end self-end px-5 py-2 rounded-md bg-slate-800 w-auto">
-                <p>👋  Hi, I'm your Crypto Assistant!</p>
-                <p>Ask me about crypto prices, market cap, and more.</p>
-                </div>
+            <div className="flex-1 flex flex-col gap-3 overflow-y-auto px-4 py-3 text-[13px]">
+              <div className="self-start max-w-[85%] rounded-lg bg-[#1e2027] px-3 py-2 text-[#eaecef]">
+                <p>👋 Hi, I&apos;m your Crypto Assistant!</p>
+                <p className="text-[#adb1b8]">Ask me about crypto prices, market cap, and more.</p>
               </div>
-
               {chatHistory.map((chat, index) => (
-                <div key={index} className={`self-${chat.sender === "user" ? "end" : "start"} pb-5 w-auto`}>
-                  <div className="justify-end self-end px-5 py-2 rounded-md bg-slate-800 w-auto">
-                    <p>{chat.sender === "user" ? `You: ${chat.message}` : `Bot: ${chat.message}`}</p>
-                  </div>
+                <div
+                  key={index}
+                  className={`max-w-[85%] rounded-lg px-3 py-2 ${
+                    chat.sender === "user" ? "self-end bg-[#f7a600] text-[#101014]" : "self-start bg-[#1e2027] text-[#eaecef]"
+                  }`}
+                >
+                  {chat.message}
                 </div>
               ))}
             </div>
-
-            <div className="h-[12%] border-t">
-              <Input
-                className="w-full h-full order-none outline-none"
-                placeholder="Write prompt"
-                onChange={handleChange}
+            <div className="border-t border-[#2a2d35] p-2">
+              <input
+                className="w-full h-10 px-3 rounded-md bg-[#1e2027] text-[13px] text-[#eaecef] placeholder-[#71757a] outline-none focus:ring-1 focus:ring-[#f7a600]"
+                placeholder="Ask about a coin and press Enter"
+                onChange={(e) => setInputValue(e.target.value)}
                 value={inputValue}
-                onKeyPress={handleKeyPress}
+                onKeyDown={handleKeyPress}
               />
             </div>
           </div>
         )}
-
-        <div className="relative w-[10rem] cursor-pointer group">
-          <Button onClick={handleBotRelease} className="w-full h-[3rem] gap-2 items-center">
-            <MessageCircle
-              size={30}
-              className="fill-[#1e293b] -rotate-90 stroke-none group-hover:fill-[#1a1a1a]"
-            />
-            <span className="text-2xl">Chat Bot</span>
-          </Button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsBotRelease((v) => !v)}
+          className="flex items-center gap-2 h-11 px-5 rounded-full bg-[#f7a600] text-[#101014] font-semibold shadow-lg hover:bg-[#ffb11a]"
+        >
+          <MessageCircle size={20} />
+          Chat Bot
+        </button>
       </section>
     </div>
   );
