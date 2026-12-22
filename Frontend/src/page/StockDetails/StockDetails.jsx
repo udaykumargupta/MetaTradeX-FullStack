@@ -13,7 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import TradingForm from "./TradingForm";
-import StockChart from "../home/StockChart";
+import CoinChart from "@/components/CoinChart";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { fetchCoinDetails } from "@/State/Coin/Action";
@@ -106,7 +106,8 @@ const StockDetails = () => {
         </div>
       </div>
       <div className="mt-14">
-        <StockChart coinId={id}></StockChart>
+        {/* the symbol only once the details are this coin's (not the previous page's) */}
+        <CoinChart coinId={id} symbol={coin.coinDetails?.id === id ? coin.coinDetails.symbol : null} />
       </div>
     </div>
   );
