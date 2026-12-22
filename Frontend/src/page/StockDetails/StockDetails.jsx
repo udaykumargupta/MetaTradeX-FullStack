@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/dialog";
 import TradingForm from "./TradingForm";
 import CoinChart from "@/components/CoinChart";
+import useLivePrice from "@/hooks/useLivePrice";
+import { formatPrice } from "@/lib/chartMarket";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { fetchCoinDetails } from "@/State/Coin/Action";
@@ -25,6 +27,8 @@ const StockDetails = () => {
   const { coin, watchlist } = useSelector((store) => store);
   const dispatch = useDispatch();
   const { id } = useParams();
+  const symbol = coin.coinDetails?.id === id ? coin.coinDetails.symbol : null; // the details are this coin's
+  const live = useLivePrice(symbol); // the chart's market: its live price and 24 h change
 
   const handleClose = () => {
     setOpen(false);
@@ -61,6 +65,19 @@ const StockDetails = () => {
               <DotIcon className="text-gray-400"></DotIcon>
               <p className="text-gray-400">{coin.coinDetails?.name}</p>
             </div>
+            {live.market && live.price !== null ? (
+              <div className="flex items-end gap-2">
+                <p className="text-xl font-bold" title={`${live.market.symbol}, live`}>
+                  ${formatPrice(live.price, live.market.pd)}
+                </p>
+                {live.change !== null && (
+                  <p className={live.change >= 0 ? "text-green-600" : "text-red-600"}>
+                    {live.change >= 0 ? "+" : ""}
+                    {live.change.toFixed(2)}% <span className="text-gray-400 text-sm">24h</span>
+                  </p>
+                )}
+              </div>
+            ) : (
             <div className="flex  items-end gap-2">
               <p className="text-xl font-bold">
                 ${coin.coinDetails?.market_data.current_price.usd}
@@ -79,6 +96,7 @@ const StockDetails = () => {
                 </span>
               </p>
             </div>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -106,8 +124,7 @@ const StockDetails = () => {
         </div>
       </div>
       <div className="mt-14">
-        {/* the symbol only once the details are this coin's (not the previous page's) */}
-        <CoinChart coinId={id} symbol={coin.coinDetails?.id === id ? coin.coinDetails.symbol : null} />
+        <CoinChart coinId={id} symbol={symbol} />
       </div>
     </div>
   );
