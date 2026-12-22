@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import AssetTable from "./AssetTable";
-import StockChart from "./StockChart";
+import CoinChart from "@/components/CoinChart";
 import { Avatar } from "@/components/ui/avatar";
 import { AvatarImage } from "@radix-ui/react-avatar";
 import { Cross1Icon, DotIcon } from "@radix-ui/react-icons";
@@ -206,7 +206,7 @@ const Home = () => {
       <div className="hidden lg:block lg:w-[50%] p-5">
         
         {/* Pass the dynamic ID to the chart */}
-        <StockChart coinId={selectedCoinId} />
+        <CoinChart coinId={selectedCoinId} symbol={selectedCoin?.symbol} />
 
         {/* Check if selectedCoin exists before trying to render it */}
         {selectedCoin && (
