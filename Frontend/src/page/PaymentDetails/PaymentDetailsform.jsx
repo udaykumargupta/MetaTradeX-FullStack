@@ -1,138 +1,93 @@
-import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { useEffect } from "react";
+import PropTypes from "prop-types";
 import { useForm } from "react-hook-form";
-import { useEffect } from "react"; // <-- Import useEffect
+import { AuthInput, SubmitButton } from "@/page/Auth/AuthField";
 
-// <-- The component now accepts `initialData` for editing -->
+// The bank account withdrawals are paid to: add it, or edit it (pre-filled from initialData). The account
+// number is typed twice; only the details (not the confirmation) go to onSubmit.
+
+const EMPTY = { accountHolderName: "", accountNumber: "", confirmAccountNumber: "", ifsc: "", bankName: "" };
+
 const PaymentDetailsform = ({ onSubmit, initialData }) => {
-  const form = useForm({
-    // Default values are set here for a new form
-    defaultValues: {
-      accountHolderName: "",
-      ifsc: "",
-      accountNumber: "",
-      confirmAccountNumber: "",
-      bankName: "",
-    },
-  });
+  const {
+    register,
+    handleSubmit,
+    reset,
+    getValues,
+    formState: { errors, isSubmitting },
+  } = useForm({ defaultValues: EMPTY });
 
-  // <-- This useEffect hook pre-fills the form when editing -->
   useEffect(() => {
-    // If initialData exists, reset the form with those values
-    if (initialData) {
-      form.reset({
-        ...initialData,
-        // Also pre-fill the confirmation field
-        confirmAccountNumber: initialData.accountNumber || "",
-      });
-    }
-  }, [initialData, form.reset]);
+    if (initialData) reset({ ...EMPTY, ...initialData, confirmAccountNumber: initialData.accountNumber || "" });
+  }, [initialData, reset]);
 
-  // This function takes the validated form data and passes it up to the parent.
-  const handleFormSubmit = (data) => {
-    // We don't need confirmAccountNumber in the final submitted data
-    const { confirmAccountNumber, ...paymentDetails } = data;
-    onSubmit(paymentDetails);
-  };
+  // eslint-disable-next-line no-unused-vars -- the confirmation is only checked, never sent
+  const submit = ({ confirmAccountNumber, ...details }) =>
+    onSubmit({
+      accountHolderName: details.accountHolderName.trim(),
+      accountNumber: details.accountNumber.trim(),
+      ifsc: details.ifsc.trim().toUpperCase(),
+      bankName: details.bankName.trim(),
+    });
 
   return (
-    <div className="px-10 py-2">
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(handleFormSubmit)}
-          className="space-y-6"
-        >
-          <FormField
-            control={form.control}
-            name="accountHolderName"
-            rules={{ required: "Account holder name is required" }}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Account Holder Name</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="John Doe" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="accountNumber"
-            rules={{ required: "Account number is required" }}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Account Number</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="1234567890" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="confirmAccountNumber"
-            rules={{
-              required: "Please confirm your account number",
-              // This rule validates that the account numbers match
-              validate: (value) =>
-                value === form.watch("accountNumber") ||
-                "Account numbers do not match.",
-            }}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Confirm Account Number</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="1234567890" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="ifsc"
-            rules={{ required: "IFSC code is required" }}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>IFSC Code</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="SBIN0001234" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="bankName"
-            rules={{ required: "Bank name is required" }}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Bank Name</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="State Bank of India" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit" className="w-full py-5">
-            Submit
-          </Button>
-        </form>
-      </Form>
-    </div>
+    <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
+      <AuthInput
+        label="Account holder name"
+        placeholder="Name as on the bank account"
+        autoComplete="name"
+        error={errors.accountHolderName?.message}
+        {...register("accountHolderName", { required: "Enter the account holder's name" })}
+      />
+      <AuthInput
+        label="Account number"
+        inputMode="numeric"
+        placeholder="Account number"
+        autoComplete="off"
+        error={errors.accountNumber?.message}
+        {...register("accountNumber", {
+          required: "Enter the account number",
+          pattern: { value: /^\d{6,20}$/, message: "Use 6 to 20 digits" },
+        })}
+      />
+      <AuthInput
+        label="Confirm account number"
+        inputMode="numeric"
+        placeholder="Type it again"
+        autoComplete="off"
+        error={errors.confirmAccountNumber?.message}
+        {...register("confirmAccountNumber", {
+          required: "Confirm the account number",
+          validate: (v) => v === getValues("accountNumber") || "The account numbers don't match",
+        })}
+      />
+      <div className="grid grid-cols-2 gap-4">
+        <AuthInput
+          label="IFSC code"
+          placeholder="ABCD0123456"
+          autoComplete="off"
+          error={errors.ifsc?.message}
+          {...register("ifsc", {
+            required: "Enter the IFSC code",
+            pattern: { value: /^[A-Za-z]{4}0[A-Za-z0-9]{6}$/, message: "11 characters, like ABCD0123456" },
+          })}
+        />
+        <AuthInput
+          label="Bank name"
+          placeholder="Bank"
+          autoComplete="off"
+          error={errors.bankName?.message}
+          {...register("bankName", { required: "Enter the bank's name" })}
+        />
+      </div>
+      <SubmitButton loading={isSubmitting}>{initialData ? "Save changes" : "Add bank account"}</SubmitButton>
+    </form>
   );
+};
+
+PaymentDetailsform.propTypes = {
+  onSubmit: PropTypes.func.isRequired,
+  initialData: PropTypes.object,
 };
 
 export default PaymentDetailsform;
