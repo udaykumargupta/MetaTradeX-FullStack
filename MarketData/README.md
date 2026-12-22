@@ -36,7 +36,8 @@ go run .
 | `GET /healthz` | `ok` |
 
 `group` is the book's price step in ticks (1 to 100000). Bids round down to their step and asks up, so the
-grouped book never crosses. Each `book` event carries 30 levels a side, at most every 100 ms.
+grouped book never crosses. Each `book` event carries 30 levels a side and the real (ungrouped) best bid and
+ask, at most every 100 ms.
 
 ## Test
 

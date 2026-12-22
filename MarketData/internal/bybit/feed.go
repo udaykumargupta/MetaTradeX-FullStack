@@ -371,10 +371,15 @@ func (m *Market) bookJSON(step int64) []byte {
 		}
 		return out
 	}
-	b, _ := json.Marshal(map[string]any{
+	ev := map[string]any{
 		"u": m.book.UpdateID(), "ts": m.bookTS, "step": book.FormatPrice(step, m.Inst.PD),
 		"bids": enc(bids), "asks": enc(asks),
-	})
+	}
+	if bid, ask, ok := m.book.Best(); ok { // the real top of the book, whatever the grouping
+		ev["bestBid"] = book.FormatPrice(bid.Price, m.Inst.PD)
+		ev["bestAsk"] = book.FormatPrice(ask.Price, m.Inst.PD)
+	}
+	b, _ := json.Marshal(ev)
 	return b
 }
 

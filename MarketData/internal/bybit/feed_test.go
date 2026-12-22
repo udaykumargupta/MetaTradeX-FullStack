@@ -64,7 +64,7 @@ func TestFeedBookTradesTickerAndQuote(t *testing.T) {
 		t.Fatalf("status %s %v", name, v)
 	}
 	name, v := next(t, s)
-	if name != "book" || v["step"] != "0.2" {
+	if name != "book" || v["step"] != "0.2" || v["bestBid"] != "99.9" || v["bestAsk"] != "100.1" {
 		t.Fatalf("book %s %v", name, v)
 	}
 	bids, asks := v["bids"].([]any), v["asks"].([]any)
