@@ -6,7 +6,9 @@ import com.Uday.model.User;
 import com.Uday.model.Wallet;
 import com.Uday.repository.WalletRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -56,7 +58,13 @@ public class WalletServiceImpl implements WalletService{
 
     @Override
     public Wallet walletToWalletTransfer(User sender, Wallet receiverWallet, Long amount) throws Exception {
+        if (amount == null || amount <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The amount must be more than zero");
+        }
         Wallet senderWallet = getUserWallet(sender);
+        if (receiverWallet.getId() != null && receiverWallet.getId().equals(senderWallet.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't transfer to your own wallet");
+        }
         BigDecimal transferAmount = BigDecimal.valueOf(amount);
 
         if (senderWallet.getBalance().compareTo(transferAmount) < 0) {
