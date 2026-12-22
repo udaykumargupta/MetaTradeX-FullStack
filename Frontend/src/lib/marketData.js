@@ -59,3 +59,11 @@ export function lastPrice({ trades, ticker }) {
   const before = trades.find((t) => Number(t.p) !== p0);
   return { price: trades[0].p, dir: before ? Math.sign(p0 - Number(before.p)) : 0 };
 }
+
+// A USD price with more decimals the smaller it is: 45,123.45 · 1.2345 · 0.000012.
+export const fmtUsd = (v) => {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "--";
+  const d = n >= 1000 ? 2 : n >= 1 ? 4 : n >= 0.01 ? 5 : 8;
+  return n.toLocaleString("en-US", { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d });
+};
