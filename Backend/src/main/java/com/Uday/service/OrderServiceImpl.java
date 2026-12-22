@@ -27,6 +27,9 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private AssetService assetService;
 
+    @Autowired
+    private MarketPriceService marketPriceService;
+
     @Override
     public Order createOrder(User user, OrderItem orderItem, OrderType orderType) {
         double price=orderItem.getCoin().getCurrentPrice()*orderItem.getQuantity();
@@ -138,6 +141,11 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public Order processOrder(Coin coin, double quantity, OrderType orderType, User user) throws Exception {
+        // A market order fills at the live best ask (buy) or best bid (sell); without one, at the CoinGecko price.
+        Double livePrice = marketPriceService.fillPrice(coin, orderType);
+        if (livePrice != null) {
+            coin.setCurrentPrice(livePrice);
+        }
         if(orderType.equals(OrderType.BUY)){
             return buyAsset(coin,quantity,user);
         }
