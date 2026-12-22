@@ -1,92 +1,110 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { CreditCard, Zap } from "lucide-react";
 import { paymentHandler } from "@/State/Wallet/Action";
-import { DotFilledIcon } from "@radix-ui/react-icons";
-import React from "react";
-import { useDispatch } from "react-redux";
+
+// Top up the wallet: a whole-dollar amount (quick picks or typed) and a payment provider; Continue opens the
+// provider's payment page, which brings you back to the wallet to finish the deposit.
+
+const QUICK = [100, 500, 1000, 5000];
+const METHODS = [
+  ["RAZORPAY", "Razorpay", "UPI, cards, net banking", Zap],
+  ["STRIPE", "Stripe", "International cards", CreditCard],
+];
 
 const TopupForm = () => {
-  const [amount, setAmount] = React.useState("");
-  const [paymentMethod, setPaymentMethod] = React.useState("RAZORPAY");
-  const dispatch=useDispatch();
+  const dispatch = useDispatch();
+  const { wallet } = useSelector((s) => s);
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState("RAZORPAY");
+  const [sent, setSent] = useState(false);
 
-  const handlePaymentMethodChange = (value) => {
-    setPaymentMethod(value);
-  };
+  const value = Number(amount);
+  const error = amount === "" ? null : !Number.isInteger(value) || value <= 0 ? "Enter a whole dollar amount" : null;
+  const busy = sent && wallet.loading;
+  const failed = sent && !wallet.loading && wallet.error;
 
-  const handleChange = (e) => {
-    setAmount(e.target.value);
-  };
-
-  const handleSubmit=()=>{
-    console.log(amount,paymentMethod);
-    dispatch(paymentHandler({jwt:localStorage.getItem("jwt"),
-      paymentMethod,
-      amount
-    }))
+  const submit = (e) => {
+    e.preventDefault();
+    if (amount === "" || error) return;
+    setSent(true);
+    dispatch(paymentHandler({ jwt: localStorage.getItem("jwt"), paymentMethod: method, amount: value }));
   };
 
   return (
-    <div className="pt-10 space-y-5">
-      <div>
-        <h1 className="pb-1">Enter Amount</h1>
-        <Input
-          onChange={handleChange}
-          value={amount}
-          placeholder="$9999" // Corrected placeholder
-          className="py-7 text-lg"
-        />
-      </div>
-      <div>
-        <h1 className="pb-1">Select payment method</h1>
-        <RadioGroup
-          onValueChange={(value) => handlePaymentMethodChange(value)}
-          className="flex"
-          defaultValue="RAZORPAY"
+    <form onSubmit={submit} className="flex flex-col gap-5 pt-2 text-[13px]" noValidate>
+      <label className="block">
+        <span className="mb-1.5 block text-[#adb1b8]">Amount</span>
+        <span
+          className={`flex items-center h-12 px-3 rounded-md bg-[#1e2027] border ${
+            error ? "border-[#ef454a]" : "border-transparent focus-within:border-[#f7a600]"
+          }`}
         >
-          <div className="flex items-center space-x-2 border p-3 px-5 rounded-md">
-            <RadioGroupItem
-              icon={DotFilledIcon}
-              className="h-9 w-9"
-              value="RAZORPAY"
-              id="r1"
-            />
-            <Label htmlFor="r1">
-              <div className="bg-white rounded-md px-5 py-2 w-32">
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/8/89/Razorpay_logo.svg"
-                  alt=""
-                ></img>
-              </div>
-            </Label>
-          </div>
-          <div className="flex items-center space-x-2 border p-3 px-5 rounded-md">
-            <RadioGroupItem
-              icon={DotFilledIcon}
-              className="h-9 w-9"
-              value="STRIPE"
-              id="r1"
-            />
-            <Label htmlFor="r2">
-              <div className="bg-white rounded-md px-5  w-32">
-                <img
-                  className="h-9"
-                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0AaztiWmGTUTLl0bJNvQE-HyOtqyWLY4I4g&s"
-                  alt=""
-                ></img>
-              </div>
-            </Label>
-          </div>
-        </RadioGroup>
+          <span className="text-[#71757a] mr-1">$</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min="1"
+            step="1"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="0"
+            className="flex-1 min-w-0 bg-transparent text-[18px] text-[#eaecef] outline-none [appearance:textfield] tabular-nums"
+          />
+          <span className="text-[#71757a]">USD</span>
+        </span>
+        {error && <span className="mt-1 block text-[12px] text-[#ef454a]">{error}</span>}
+      </label>
+
+      <div className="grid grid-cols-4 gap-2">
+        {QUICK.map((q) => (
+          <button
+            key={q}
+            type="button"
+            onClick={() => setAmount(String(q))}
+            className={`h-8 rounded-md text-[12px] ${
+              value === q ? "bg-[#f7a600]/15 text-[#f7a600]" : "bg-[#1e2027] text-[#adb1b8] hover:text-[#eaecef]"
+            }`}
+          >
+            ${q.toLocaleString("en-US")}
+          </button>
+        ))}
       </div>
-      <Button className=" w-full py-7"
-      onClick={handleSubmit}
+
+      <div>
+        <p className="mb-1.5 text-[#adb1b8]">Pay with</p>
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Payment method">
+          {METHODS.map(([id, name, note, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={method === id}
+              onClick={() => setMethod(id)}
+              className={`flex items-center gap-3 rounded-md border px-3 py-3 text-left ${
+                method === id ? "border-[#f7a600] bg-[#f7a600]/5" : "border-[#2a2d35] hover:border-[#5e6673]"
+              }`}
+            >
+              <Icon size={18} className={method === id ? "text-[#f7a600]" : "text-[#71757a]"} />
+              <span>
+                <span className="block text-[14px] font-medium text-[#eaecef]">{name}</span>
+                <span className="block text-[11px] text-[#71757a]">{note}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {failed && <p className="text-[#ef454a]">Couldn&apos;t start the payment. Please try again.</p>}
+      <button
+        type="submit"
+        disabled={amount === "" || !!error || busy}
+        className="h-11 rounded-md bg-[#f7a600] text-[14px] font-semibold text-[#101014] hover:bg-[#ffb11a] disabled:opacity-40"
       >
-        Submit
-      </Button>
-    </div>
+        {busy ? "Opening payment page…" : `Continue to ${METHODS.find(([id]) => id === method)[1]}`}
+      </button>
+      <p className="text-[12px] text-[#5e6673]">You&apos;ll pay on the provider&apos;s page; the balance updates when you return.</p>
+    </form>
   );
 };
 
