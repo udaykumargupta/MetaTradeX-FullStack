@@ -1,131 +1,117 @@
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { BookmarkFilledIcon } from "@radix-ui/react-icons";
-import { BookmarkIcon, DotIcon } from "lucide-react";
-import React, { useEffect, useState } from "react";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import TradingForm from "./TradingForm";
-import CoinChart from "@/components/CoinChart";
-import useLivePrice from "@/hooks/useLivePrice";
-import { formatPrice } from "@/lib/chartMarket";
+import { memo, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
+import CoinChart from "@/components/CoinChart";
+import TickerBar from "@/components/trade/TickerBar";
+import OrderBook from "@/components/trade/OrderBook";
+import RecentTrades from "@/components/trade/RecentTrades";
+import OrderPanel from "@/components/trade/OrderPanel";
+import CoinOrders from "@/components/trade/CoinOrders";
+import useMarketStream from "@/hooks/useMarketStream";
+import { baseOf, findMarket } from "@/lib/chartMarket";
 import { fetchCoinDetails } from "@/State/Coin/Action";
 import { addItemToWatchlist, getUserWatchlist } from "@/State/Watchlist/Action";
 import { existInWatchlist } from "@/utils/existInWatchlist";
 
+// The coin's trade screen: the market header, the chart, the live order book and trades (from the MarketData
+// service), the order form and, below, the user's orders in the coin. A coin with no exchange market keeps
+// the CoinGecko chart and price and has no book.
+
+const Chart = memo(CoinChart); // the book ticks 10 times a second; the chart's frames need not re-render
+const CHART_HEIGHT = 600;
+const PANELS = [
+  ["book", "Order Book"],
+  ["trades", "Recent Trades"],
+];
+
 const StockDetails = () => {
-  const [open, setOpen] = useState(false);
   const { coin, watchlist } = useSelector((store) => store);
   const dispatch = useDispatch();
   const { id } = useParams();
-  const symbol = coin.coinDetails?.id === id ? coin.coinDetails.symbol : null; // the details are this coin's
-  const live = useLivePrice(symbol); // the chart's market: its live price and 24 h change
+  const details = coin.coinDetails?.id === id ? coin.coinDetails : null; // the details are this coin's
+  const symbol = details?.symbol || null;
+  const base = baseOf(symbol);
 
-  const handleClose = () => {
-    setOpen(false);
-  };
+  const [market, setMarket] = useState({ base: null, value: undefined }); // value: undefined = looking it up
+  const [group, setGroup] = useState(1);
+  const [panel, setPanel] = useState("book");
+  const m = market.base === base ? market.value : undefined;
+  const stream = useMarketStream(m || null, group);
 
   useEffect(() => {
-    dispatch(
-      fetchCoinDetails({ coinId: id, jwt: localStorage.getItem("jwt") })
-    );
+    dispatch(fetchCoinDetails({ coinId: id, jwt: localStorage.getItem("jwt") }));
     dispatch(getUserWatchlist(localStorage.getItem("jwt")));
-  }, [id]);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleAddToWatchlist = () => {
-    dispatch(
-      addItemToWatchlist({
-        coinId: coin.coinDetails?.id,
-        jwt: localStorage.getItem("jwt"),
-      })
-    );
-  };
+  useEffect(() => {
+    if (!base) return undefined;
+    let live = true;
+    setGroup(1);
+    findMarket(base)
+      .then((value) => live && setMarket({ base, value }))
+      .catch(() => live && setMarket({ base, value: null }));
+    return () => {
+      live = false;
+    };
+  }, [base]);
 
+  const toggleWatch = () =>
+    dispatch(addItemToWatchlist({ coinId: details?.id, jwt: localStorage.getItem("jwt") }));
+
+  const hasBook = m !== null;
   return (
-    <div className="p-5 mt-5">
-      <div className="flex justify-between">
-        <div className="flex gap-5 items-center">
-          <div>
-            <Avatar>
-              <AvatarImage src={coin.coinDetails?.image.large}></AvatarImage>
-            </Avatar>
-          </div>
-          <div>
-            <div className="flex  items-center gap-2">
-              <p>{coin.coinDetails?.symbol.toUpperCase()}</p>
-              <DotIcon className="text-gray-400"></DotIcon>
-              <p className="text-gray-400">{coin.coinDetails?.name}</p>
-            </div>
-            {live.market && live.price !== null ? (
-              <div className="flex items-end gap-2">
-                <p className="text-xl font-bold" title={`${live.market.symbol}, live`}>
-                  ${formatPrice(live.price, live.market.pd)}
-                </p>
-                {live.change !== null && (
-                  <p className={live.change >= 0 ? "text-green-600" : "text-red-600"}>
-                    {live.change >= 0 ? "+" : ""}
-                    {live.change.toFixed(2)}% <span className="text-gray-400 text-sm">24h</span>
-                  </p>
-                )}
-              </div>
-            ) : (
-            <div className="flex  items-end gap-2">
-              <p className="text-xl font-bold">
-                ${coin.coinDetails?.market_data.current_price.usd}
-              </p>
-              <p className="text-red-600">
-                <span>
-                  {coin.coinDetails?.market_data.market_cap_change_24h}
-                </span>
-                <span>
-                  (
-                  {
-                    coin.coinDetails?.market_data
-                      .market_cap_change_percentage_24h
-                  }
-                  %)
-                </span>
-              </p>
-            </div>
-            )}
-          </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <Button onClick={handleAddToWatchlist}>
-            {existInWatchlist(watchlist.items, coin.coinDetails) ? (
-              <BookmarkFilledIcon className="h-6 w-6"></BookmarkFilledIcon>
-            ) : (
-              <BookmarkIcon className="h-6 w-6"></BookmarkIcon>
-            )}
-          </Button>
+    <div className="min-h-[calc(100vh-4rem)] bg-[#0b0b0f] p-1 flex flex-col gap-1">
+      <TickerBar
+        coin={details}
+        market={m}
+        stream={stream}
+        watched={details ? existInWatchlist(watchlist.items, details) : false}
+        onToggleWatch={toggleWatch}
+      />
 
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={() => setOpen(true)} size="lg">
-                Trade
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>How much do you want to spend?</DialogTitle>
-              </DialogHeader>
-              <TradingForm handleClose={handleClose} />
-            </DialogContent>
-          </Dialog>
+      <div
+        className={`grid gap-1 grid-cols-1 md:grid-cols-2 ${
+          hasBook ? "xl:grid-cols-[minmax(0,1fr)_300px_300px]" : "xl:grid-cols-[minmax(0,1fr)_300px]"
+        }`}
+      >
+        <div className={hasBook ? "md:col-span-2 xl:col-span-1" : "md:col-span-1"}>
+          <Chart coinId={id} symbol={symbol} height={CHART_HEIGHT} />
+        </div>
+
+        {hasBook && (
+          <div className="bg-[#101014] rounded-md overflow-hidden" style={{ height: CHART_HEIGHT + 42 }}>
+            <div className="flex gap-5 px-3 h-10 items-center border-b border-[#1f2128]" role="tablist">
+              {PANELS.map(([pid, label]) => (
+                <button
+                  key={pid}
+                  type="button"
+                  role="tab"
+                  aria-selected={panel === pid}
+                  onClick={() => setPanel(pid)}
+                  className={`h-full text-[13px] font-medium border-b-2 ${
+                    panel === pid
+                      ? "text-[#eaecef] border-[#f7a600]"
+                      : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {panel === "book" ? (
+              <OrderBook stream={stream} group={group} onGroup={setGroup} />
+            ) : (
+              <RecentTrades stream={stream} rows={28} />
+            )}
+          </div>
+        )}
+
+        <div className="bg-[#101014] rounded-md">
+          <OrderPanel coin={details} market={m} stream={stream} />
         </div>
       </div>
-      <div className="mt-14">
-        <CoinChart coinId={id} symbol={symbol} />
-      </div>
+
+      <CoinOrders coin={details} vd={stream.meta?.sizeDecimals ?? m?.vd ?? 6} />
     </div>
   );
 };
