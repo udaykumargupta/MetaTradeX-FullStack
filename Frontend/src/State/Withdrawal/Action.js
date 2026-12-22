@@ -47,7 +47,7 @@ export const proceedWithdrawal =
   async (dispatch) => {
     dispatch({ type: WITHDRAWAL_PROCEED_REQUEST });
     try {
-      const response = await api.patch(
+      const response = await api.post( // the backend maps this as POST
         `/api/admin/withdrawal/${id}/proceed/${accept}`,
         null,
         {
