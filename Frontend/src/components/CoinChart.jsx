@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import StockChart from "@/page/home/StockChart";
+import { baseOf, findMarket } from "@/lib/chartMarket";
 
 // The coin's live chart: the chart pages in public/charts (synced from the TradeEyeShot extension, see
 // scripts/sync-charts.sh) on the exchange's USDT market of the coin. Three views, the chosen one remembered:
@@ -9,52 +10,12 @@ import StockChart from "@/page/home/StockChart";
 // A coin with no USDT market there keeps the CoinGecko chart (StockChart). Without a symbol yet (the coin's
 // details still loading) the frame waits empty.
 
-const API = "https://api.bybit.com/v5/market/instruments-info";
 const VIEWS = [
   ["standard", "Standard"],
   ["tradeview", "TradeView"],
   ["depth", "Depth"],
 ];
 const VIEW_KEY = "mtx-charts:view";
-const markets = new Map(); // BASE → Promise<market | null>
-
-// Decimals of a step such as "0.10" or "0.001" (1 → 0).
-const decimalsOf = (step) => {
-  const s = String(step || "");
-  const i = s.indexOf(".");
-  return i < 0 ? 0 : s.length - i - 1;
-};
-
-async function instrument(category, symbol) {
-  const res = await fetch(`${API}?category=${category}&symbol=${symbol}`);
-  if (!res.ok) throw new Error(`market data ${res.status}`);
-  const json = await res.json();
-  const it = json && json.retCode === 0 && json.result && json.result.list && json.result.list[0];
-  return it && it.status === "Trading" ? it : null;
-}
-
-// The coin's USDT perpetual, else its USDT spot market, else null.
-function findMarket(base) {
-  if (!markets.has(base)) {
-    const symbol = `${base}USDT`;
-    const p = (async () => {
-      const lin = await instrument("linear", symbol);
-      if (lin) {
-        return { symbol, category: "linear", base, quote: "USDT", tick: lin.priceFilter.tickSize,
-          pd: Number(lin.priceScale) || decimalsOf(lin.priceFilter.tickSize), vd: decimalsOf(lin.lotSizeFilter.qtyStep) };
-      }
-      const spot = await instrument("spot", symbol);
-      if (spot) {
-        return { symbol, category: "spot", base, quote: "USDT", tick: spot.priceFilter.tickSize,
-          pd: decimalsOf(spot.priceFilter.tickSize), vd: decimalsOf(spot.lotSizeFilter.basePrecision) };
-      }
-      return null;
-    })();
-    p.catch(() => markets.delete(base)); // a network error is retried on the next look-up
-    markets.set(base, p);
-  }
-  return markets.get(base);
-}
 
 function pageSrc(view, m) {
   const q = new URLSearchParams({ symbol: m.symbol, category: m.category, pd: String(m.pd), vd: String(m.vd) });
@@ -73,7 +34,7 @@ const savedView = () => {
 };
 
 const CoinChart = ({ coinId, symbol, height = 560 }) => {
-  const base = String(symbol || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const base = baseOf(symbol);
   const [state, setState] = useState({ base: null, market: undefined }); // undefined = looking it up
   const [view, setView] = useState(savedView);
   const [opened, setOpened] = useState(() => new Set([savedView()])); // views loaded so far (kept for instant switching)
