@@ -203,7 +203,7 @@ const Home = () => {
           </div>
         </div>
 
-      <div className="hidden lg:block lg:w-[50%] p-5">
+      <div className="lg:w-[50%] p-5">
         
         {/* Pass the dynamic ID to the chart */}
         <CoinChart coinId={selectedCoinId} symbol={selectedCoin?.symbol} />
