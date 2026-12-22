@@ -61,7 +61,7 @@ const Navbar = () => {
           <Logo />
         </button>
         <nav className="hidden lg:flex items-center gap-5 text-[14px]">
-          {LINKS.map(([to, label]) => (
+          {[...LINKS, ...(auth.user?.role === "ROLE_ADMIN" ? [["/admin/withdrawal", "Admin"]] : [])].map(([to, label]) => (
             <NavLink
               key={to}
               to={to}

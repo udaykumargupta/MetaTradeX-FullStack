@@ -18,6 +18,7 @@ import { getUser } from "./State/Auth/Action";
 import ForgotPasswordForm from "./page/Auth/ForgotPasswordForm";
 import ResetPasswordForm from "./page/Auth/ResetPasswordForm";
 import TwoFactorAuthForm from "./page/Profile/TwoFactorAuthForm";
+import WithdrawalAdmin from "./page/Admin/WithdrawalAdmin";
 
 
 function App() {
@@ -46,6 +47,7 @@ function App() {
             <Route path="/watchlist" element={<Watchlist />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/search" element={<SearchCoin />} />
+            <Route path="/admin/withdrawal" element={<WithdrawalAdmin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
