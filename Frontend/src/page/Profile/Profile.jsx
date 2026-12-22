@@ -1,20 +1,10 @@
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { VerifiedIcon } from "lucide-react";
-import React, { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import AccountVerificationForm from "./AccountVerificationForm"; // Make sure path is correct
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { disableTwoFactorAuth, getUser } from "@/State/Auth/Action"; // Assuming you have this action
-import { API_BASE_URL } from "@/config/api";
+import { EnvelopeClosedIcon, ExitIcon, LockClosedIcon } from "@radix-ui/react-icons";
+import { Landmark, ShieldCheck, Wallet } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,157 +16,171 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import AccountVerificationForm from "./AccountVerificationForm";
+import { disableTwoFactorAuth, getUser, logout } from "@/State/Auth/Action";
+import { API_BASE_URL } from "@/config/api";
+
+// Account & security, exchange style: who you are, then security settings (two-factor authentication on or
+// off via an emailed code) and shortcuts to payment details and the wallet.
+
+const maskEmail = (email = "") => {
+  const [name, domain] = email.split("@");
+  if (!domain) return email;
+  return `${name.slice(0, 2)}${"*".repeat(Math.max(1, name.length - 2))}@${domain}`;
+};
+
+function Row({ icon, title, text, status, children }) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 px-6 py-5 border-t border-[#1f2128] first:border-t-0">
+      <span className="h-10 w-10 shrink-0 rounded-full bg-[#1e2027] text-[#adb1b8] flex items-center justify-center">{icon}</span>
+      <div className="flex-1 min-w-[180px]">
+        <p className="text-[14px] font-medium text-[#eaecef]">{title}</p>
+        <p className="text-[12px] text-[#71757a]">{text}</p>
+      </div>
+      {status}
+      <div className="w-32 flex justify-end">{children}</div>
+    </div>
+  );
+}
+
+const btn = "h-8 px-4 rounded-md text-[13px] font-medium";
 
 const Profile = () => {
   const { auth } = useSelector((store) => store);
   const dispatch = useDispatch();
-  const [open, setOpen] = useState(false); // State to control the dialog
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState(null); // { ok, text }
+  const user = auth.user;
+  const twoFactor = !!user?.twoFactorAuth?.enabled;
+  const token = () => localStorage.getItem("jwt");
 
-  // STEP 1: Send the OTP to the user's email
-  const handleEnableTwoStepVerification = async () => {
+  // Turning 2FA on: email a code, then verify it in the dialog.
+  const startEnable = async () => {
+    setNote(null);
     try {
-      const token = localStorage.getItem("jwt");
-      await axios.post(
-        `${API_BASE_URL}/api/users/verification/EMAIL/send-otp`,
-        {}, // Empty body for this POST request
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      // If OTP is sent successfully, keep the dialog open
+      await axios.post(`${API_BASE_URL}/api/users/verification/EMAIL/send-otp`, {}, { headers: { Authorization: `Bearer ${token()}` } });
       setOpen(true);
-    } catch (err) {
-      console.error("Failed to send OTP", err);
+    } catch {
+      setNote({ ok: false, text: "Couldn't send the verification code. Please try again." });
     }
   };
 
-  // STEP 2: Verify the OTP entered by the user
-  const handleVerifyOtp = async (otp) => {
+  const verify = async (otp) => {
     try {
-      const token = localStorage.getItem("jwt");
-      await axios.patch(
-        `${API_BASE_URL}/api/users/enable-two-factor/verify-otp/${otp}`,
-        {}, // Empty body for this PATCH request
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      // After successful verification, refresh user data and close the dialog
-      dispatch(getUser(token));
+      await axios.patch(`${API_BASE_URL}/api/users/enable-two-factor/verify-otp/${otp}`, {}, { headers: { Authorization: `Bearer ${token()}` } });
+      dispatch(getUser(token()));
       setOpen(false);
-    } catch (err) {
-      console.error("Failed to verify OTP", err);
+      setNote({ ok: true, text: "Two-factor authentication is on." });
+    } catch {
+      setNote({ ok: false, text: "That code didn't work. Try again." });
     }
   };
-  const handleDisableTwoFactorAuth = async () => {
-    const token = localStorage.getItem("jwt");
 
-    // 1. Dispatch the disable action and wait for it to complete
-    await dispatch(disableTwoFactorAuth(token));
-
-    // 2. AFTER it succeeds, dispatch getUser to refresh the UI with the updated user data
-    dispatch(getUser(token));
+  const disable = async () => {
+    await dispatch(disableTwoFactorAuth(token()));
+    dispatch(getUser(token()));
+    setNote({ ok: true, text: "Two-factor authentication is off." });
   };
+
+  const badge = (on, onText, offText) => (
+    <span
+      className={`text-[12px] px-2 py-0.5 rounded ${on ? "bg-[#20b26c]/15 text-[#20b26c]" : "bg-[#f7a600]/15 text-[#f7a600]"}`}
+    >
+      {on ? onText : offText}
+    </span>
+  );
 
   return (
-    <div className="flex flex-col items-center mb-5">
-      <div className="pt-10 w-full lg:w-[60%]">
-        {/* Your Information Card - no changes needed here */}
-        <Card>
-          <CardHeader className="pb-9">
-            <CardTitle>Your Information</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="lg:flex gap-32">
-              <div className="space-y-7">
-                <div className="flex">
-                  <p className="w-[9rem]">Email:</p>
-                  <p className="text-gray-500">{auth.user?.email}</p>
-                </div>
-                <div className="flex">
-                  <p className="w-[9rem]">Full Name:</p>
-                  <p className="text-gray-500">{auth.user?.fullName}</p>
-                </div>
-                {/* <div className="flex">
-                  <p className="w-[9rem]">Date of Birth</p>
-                  <p className="text-gray-500">11/04/2004</p>
-                </div>
-                <div className="flex">
-                  <p className="w-[9rem]">Nationality</p>
-                  <p className="text-gray-500">Indian</p>
-                </div> */}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="mt-6">
-          <Card className="w-full">
-            <CardHeader className="pb-7">
-              <div className="flex items-center gap-3">
-                <CardTitle>2 Step Verification</CardTitle>
-                {auth.user?.twoFactorAuth?.enabled ? (
-                  <Badge className={"space-x-2 text-white bg-green-600"}>
-                    <VerifiedIcon />
-                    <span>Enabled</span>
-                  </Badge>
-                ) : (
-                  <Badge className="bg-orange-500">Disabled</Badge>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              {/* --- NEW: Conditional logic for the button --- */}
-              <div>
-                {auth.user?.twoFactorAuth?.enabled ? (
-                  // If ENABLED, show the "Disable" button with a confirmation dialog
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="destructive">Disable 2FA</Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>
-                          Are you absolutely sure?
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                          This will remove an extra layer of security from your
-                          account.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleDisableTwoFactorAuth}>
-                          Yes, Disable 2FA
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                ) : (
-                  // If DISABLED, show the original "Enable" button and dialog
-                  <Dialog open={open} onOpenChange={setOpen}>
-                    <DialogTrigger asChild>
-                      <Button onClick={handleEnableTwoStepVerification}>
-                        Enable Two Step Verification
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Verify your account</DialogTitle>
-                      </DialogHeader>
-                      <AccountVerificationForm onSubmit={handleVerifyOtp} />
-                    </DialogContent>
-                  </Dialog>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+    <div className="min-h-[calc(100vh-4rem)] bg-[#0b0b0f] p-1 flex flex-col gap-1">
+      <section className="bg-[#101014] rounded-md p-6 flex flex-wrap items-center gap-5">
+        <span className="h-16 w-16 rounded-full bg-[#f7a600] text-[#101014] text-[26px] font-bold flex items-center justify-center">
+          {user?.fullName?.[0]?.toUpperCase() || "?"}
+        </span>
+        <div className="flex-1 min-w-0">
+          <p className="text-[20px] font-semibold text-[#eaecef]">{user?.fullName}</p>
+          <p className="text-[13px] text-[#71757a]">{user?.email}</p>
+          <div className="mt-2 flex flex-wrap gap-2 text-[12px]">
+            <span className="px-2 py-0.5 rounded bg-[#1e2027] text-[#adb1b8]">UID {user?.id ?? "--"}</span>
+            <span className="px-2 py-0.5 rounded bg-[#1e2027] text-[#adb1b8]">
+              {user?.role === "ROLE_ADMIN" ? "Admin" : "Customer"}
+            </span>
+            {badge(twoFactor, "2FA on", "2FA off")}
+          </div>
         </div>
-      </div>
+        <button
+          type="button"
+          onClick={() => {
+            dispatch(logout());
+            navigate("/");
+          }}
+          className={`${btn} flex items-center gap-2 bg-[#1e2027] text-[#eaecef] hover:bg-[#2a2d35]`}
+        >
+          <ExitIcon /> Log out
+        </button>
+      </section>
+
+      <section className="bg-[#101014] rounded-md">
+        <h2 className="px-6 pt-5 pb-3 text-[16px] font-semibold text-[#eaecef]">Security</h2>
+        <Row icon={<EnvelopeClosedIcon />} title="Email" text="Used to log in and to receive verification codes" status={<span className="text-[13px] text-[#adb1b8]">{maskEmail(user?.email)}</span>} />
+        <Row
+          icon={<ShieldCheck size={16} />}
+          title="Two-factor authentication"
+          text="Ask for a code from your email every time you log in"
+          status={badge(twoFactor, "On", "Off")}
+        >
+          {twoFactor ? (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button type="button" className={`${btn} bg-[#1e2027] text-[#ef454a] hover:bg-[#2a2d35]`}>
+                  Turn off
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="bg-[#17181e] border-[#2a2d35]">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Turn off two-factor authentication?</AlertDialogTitle>
+                  <AlertDialogDescription>Logging in will only need your password.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={disable} className="bg-[#ef454a] text-white hover:bg-[#ef454a]/90">
+                    Turn off
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : (
+            <button type="button" onClick={startEnable} className={`${btn} bg-[#f7a600] text-[#101014] hover:bg-[#ffb11a]`}>
+              Turn on
+            </button>
+          )}
+        </Row>
+        <Row icon={<LockClosedIcon />} title="Login password" text="Forgot it? Log out and use “Forgot password?” to reset it with an email code" />
+        {note && <p className={`px-6 pb-4 text-[13px] ${note.ok ? "text-[#20b26c]" : "text-[#ef454a]"}`}>{note.text}</p>}
+      </section>
+
+      <section className="bg-[#101014] rounded-md">
+        <h2 className="px-6 pt-5 pb-3 text-[16px] font-semibold text-[#eaecef]">Account</h2>
+        <Row icon={<Landmark size={16} />} title="Payment details" text="The bank account withdrawals are paid to">
+          <button type="button" onClick={() => navigate("/payment-details")} className={`${btn} bg-[#1e2027] text-[#eaecef] hover:bg-[#2a2d35]`}>
+            Manage
+          </button>
+        </Row>
+        <Row icon={<Wallet size={16} />} title="Wallet" text="Balance, deposits, withdrawals and transfers">
+          <button type="button" onClick={() => navigate("/wallet")} className={`${btn} bg-[#1e2027] text-[#eaecef] hover:bg-[#2a2d35]`}>
+            Open
+          </button>
+        </Row>
+      </section>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="bg-[#17181e] border-[#2a2d35]">
+          <DialogHeader>
+            <DialogTitle>Verify your email</DialogTitle>
+          </DialogHeader>
+          <AccountVerificationForm onSubmit={verify} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

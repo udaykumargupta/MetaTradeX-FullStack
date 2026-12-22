@@ -1,53 +1,35 @@
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import React from "react";
+import PropTypes from "prop-types";
 import { useForm } from "react-hook-form";
-import PropTypes from 'prop-types';
-// This component's only job is to get the OTP and pass it up to the parent.
-// It receives the `onSubmit` function as a prop from Profile.jsx
-const AccountVerificationForm = ({ onSubmit }) => {
-  const form = useForm({
-    defaultValues: {
-      otp: "",
-    },
-  });
+import { AuthInput, SubmitButton } from "@/page/Auth/AuthField";
 
-  // When this form's button is clicked, it calls the function from the parent
-  const handleSubmit = (data) => {
-    onSubmit(data.otp);
-  };
+// The code step of turning on two-factor authentication: collects the emailed code and hands it to the parent.
+
+const AccountVerificationForm = ({ onSubmit }) => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({ defaultValues: { otp: "" } });
 
   return (
-    <div>
-      <p className="text-center pb-5">Enter the OTP sent to your email.</p>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="otp"
-            render={({ field }) => (
-              <FormItem>
-                <FormControl>
-                  <Input
-                    className="border w-full border-gray-700 py-5"
-                    placeholder="Enter 6-digit OTP"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit" className="w-full py-5">
-            Submit
-          </Button>
-        </form>
-      </Form>
-    </div>
+    <form onSubmit={handleSubmit(({ otp }) => onSubmit(otp))} className="flex flex-col gap-5" noValidate>
+      <p className="text-[13px] text-[#adb1b8]">Enter the 6-digit code we sent to your email.</p>
+      <AuthInput
+        label="Verification code"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={6}
+        placeholder="6-digit code"
+        error={errors.otp?.message}
+        {...register("otp", { required: "Enter the code from your email" })}
+      />
+      <SubmitButton loading={isSubmitting}>Verify</SubmitButton>
+    </form>
   );
 };
+
 AccountVerificationForm.propTypes = {
-  onSubmit: PropTypes.func.isRequired
+  onSubmit: PropTypes.func.isRequired,
 };
+
 export default AccountVerificationForm;
