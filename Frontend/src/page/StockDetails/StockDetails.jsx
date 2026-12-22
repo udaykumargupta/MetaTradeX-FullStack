@@ -7,6 +7,7 @@ import OrderBook from "@/components/trade/OrderBook";
 import RecentTrades from "@/components/trade/RecentTrades";
 import OrderPanel from "@/components/trade/OrderPanel";
 import CoinOrders from "@/components/trade/CoinOrders";
+import MarketList from "@/components/trade/MarketList";
 import useMarketStream from "@/hooks/useMarketStream";
 import { baseOf, findMarket } from "@/lib/chartMarket";
 import { fetchCoinDetails } from "@/State/Coin/Action";
@@ -71,9 +72,17 @@ const StockDetails = () => {
 
       <div
         className={`grid gap-1 grid-cols-1 md:grid-cols-2 ${
-          hasBook ? "xl:grid-cols-[minmax(0,1fr)_300px_300px]" : "xl:grid-cols-[minmax(0,1fr)_300px]"
+          hasBook
+            ? "xl:grid-cols-[minmax(0,1fr)_300px_300px] min-[1440px]:grid-cols-[250px_minmax(0,1fr)_300px_300px]"
+            : "xl:grid-cols-[minmax(0,1fr)_300px] min-[1440px]:grid-cols-[250px_minmax(0,1fr)_300px]"
         }`}
       >
+        {/* the coin list beside the chart where there is room; elsewhere it drops down from the header */}
+        <MarketList
+          currentId={id}
+          className="hidden min-[1440px]:flex rounded-md overflow-hidden"
+          style={{ height: CHART_HEIGHT + 42 }}
+        />
         <div className={hasBook ? "md:col-span-2 xl:col-span-1" : "md:col-span-1"}>
           <Chart coinId={id} symbol={symbol} height={CHART_HEIGHT} />
         </div>

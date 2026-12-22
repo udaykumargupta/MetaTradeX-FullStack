@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { StarFilledIcon, StarIcon } from "@radix-ui/react-icons";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDownIcon, StarFilledIcon, StarIcon } from "@radix-ui/react-icons";
+import MarketList from "./MarketList";
 import { fmtCompact, fmtNum, lastPrice, withCommas } from "@/lib/marketData";
 
 // The trade screen's header: the market, its last price and the 24 h statistics (and, for a perpetual, mark
@@ -28,6 +29,20 @@ function Stat({ label, children, className = "" }) {
 
 const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
   const { ticker } = stream;
+  const [picker, setPicker] = useState(false);
+  const pickerRef = useRef(null);
+  useEffect(() => {
+    if (!picker) return undefined;
+    const close = (e) => {
+      if (e.type === "keydown" ? e.key === "Escape" : !pickerRef.current?.contains(e.target)) setPicker(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [picker]);
   const { price, dir } = lastPrice(stream);
   const perp = market?.category === "linear";
   const pct = ticker?.price24hPcnt !== undefined ? Number(ticker.price24hPcnt) * 100 : null;
@@ -36,7 +51,7 @@ const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
   const base = market?.base || coin?.symbol?.toUpperCase() || "";
 
   return (
-    <div className="flex items-center gap-6 px-4 h-14 bg-[#101014] rounded-md overflow-x-auto tabular-nums">
+    <div className="flex items-center gap-6 px-4 h-14 bg-[#101014] rounded-md tabular-nums">
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
@@ -47,14 +62,31 @@ const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
           {watched ? <StarFilledIcon className="h-4 w-4" /> : <StarIcon className="h-4 w-4" />}
         </button>
         {coin?.image?.large && <img src={coin.image.large} alt="" className="h-6 w-6 rounded-full" />}
-        <div className="flex flex-col">
-          <span className="text-[15px] font-semibold text-[#eaecef]">{market ? market.symbol : `${base}`}</span>
-          <span className="text-[11px] text-[#71757a]">
-            {market ? (perp ? "USDT Perpetual" : "Spot") : coin?.name}
-          </span>
+        <div className="relative" ref={pickerRef}>
+          <button
+            type="button"
+            onClick={() => setPicker((v) => !v)}
+            aria-expanded={picker}
+            aria-label="Choose a coin"
+            className="flex items-center gap-1.5 text-left"
+          >
+            <span className="flex flex-col">
+              <span className="text-[15px] font-semibold text-[#eaecef]">{market ? market.symbol : `${base}`}</span>
+              <span className="text-[11px] text-[#71757a]">
+                {market ? (perp ? "USDT Perpetual" : "Spot") : coin?.name}
+              </span>
+            </span>
+            <ChevronDownIcon className={`h-4 w-4 text-[#adb1b8] transition-transform ${picker ? "rotate-180" : ""}`} />
+          </button>
+          {picker && (
+            <div className="absolute left-0 top-full mt-2 z-50 w-80 h-[460px] rounded-md border border-[#2a2d35] shadow-2xl overflow-hidden">
+              <MarketList currentId={coin?.id} onPicked={() => setPicker(false)} className="h-full" autoFocus />
+            </div>
+          )}
         </div>
       </div>
 
+      <div className="flex items-center gap-6 min-w-0 flex-1 overflow-x-auto">
       <div className="shrink-0">
         <div className={`text-[18px] font-semibold ${dir > 0 ? "text-[#20b26c]" : dir < 0 ? "text-[#ef454a]" : "text-[#eaecef]"}`}>
           {price
@@ -104,6 +136,7 @@ const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
             : "--"}
         </Stat>
       )}
+      </div>
     </div>
   );
 };
