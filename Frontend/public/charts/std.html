@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TradeEyeShot chart</title>
+    <link rel="stylesheet" href="src/std.css" />
+    <!-- Shared settings (globalThis.TL), the bundled chart library (Apache-2.0, see vendor/chart-core.LICENSE),
+         then the chart module. No inline or remote scripts (MV3 CSP). -->
+    <script src="src/chrome-shim.js"></script>
+    <script src="src/defaults.js"></script>
+    <script src="vendor/chart-core.min.js"></script>
+    <script type="module" src="src/std.js"></script>
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header id="bar" class="bar" role="toolbar" aria-label="Chart toolbar">
+        <div id="intervals" class="ivs" role="group" aria-label="Interval"></div>
+        <div id="source" class="src"></div>
+        <div id="types" class="types" role="group" aria-label="Chart type"></div>
+        <div class="spacer"></div>
+        <button type="button" id="full" class="icon" title="Full screen" aria-label="Full screen"></button>
+      </header>
+      <div class="stage">
+        <div id="chart" class="chart"></div>
+        <div id="legend" class="legend" aria-live="off"></div>
+        <div id="vol-legend" class="legend vol" aria-live="off"></div>
+        <div id="state" class="state" role="status" aria-live="polite" hidden></div>
+      </div>
+      <div id="pops" class="pops"></div>
+    </div>
+  </body>
+</html>

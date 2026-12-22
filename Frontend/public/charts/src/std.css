@@ -1,0 +1,266 @@
+/* TradeEyeShot — the simple chart (std.html, the Chart tab's "Standard" view): one interval row, the price
+   source, area / candles, a legend with change and range, high / low marks, a volume pane with its MA 20.
+   Light theme: [data-theme='light']. */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../vendor/fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('../vendor/fonts/inter-latin-500-normal.woff2') format('woff2');
+}
+
+:root {
+  --bg: #101014;
+  --up: #20b26c;
+  --down: #ef454a;
+  --mark: #ffb11a;
+  --ma: #f7a600;
+  --accent: #ff9c2f;
+  --bar-text: #6a6e72;
+  --bar-hover: #ffffff;
+  --legend-label: #8b8b8e;
+  --legend-text: #dfe1e5;
+  --pop-bg: #1c1d22;
+  --pop-border: #2b2d33;
+  --pop-text: #dfe1e5;
+  --pop-hover: #2a2c33;
+  --pop-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --font: Inter, -apple-system, 'system-ui', BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --bar-text: #81858c;
+  --bar-hover: #121214;
+  --legend-label: #81858c;
+  --legend-text: #121214;
+  --pop-bg: #ffffff;
+  --pop-border: #e5e6e8;
+  --pop-text: #121214;
+  --pop-hover: #f3f5f7;
+  --pop-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--font);
+  font-size: 12px;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ── Interval row ── */
+.bar {
+  flex: 0 0 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px 0 8px;
+  position: relative;
+  z-index: 3;
+  white-space: nowrap;
+}
+.ivs,
+.types {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.spacer {
+  flex: 1 1 auto;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  color: var(--bar-text);
+}
+.btn:hover,
+.btn.is-open {
+  color: var(--bar-hover);
+}
+.btn.is-active,
+.btn.is-active:hover {
+  color: var(--accent);
+}
+.iv {
+  padding: 0 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.more {
+  padding: 0 6px 0 2px;
+}
+.more svg,
+.price svg {
+  transition: transform 0.15s;
+}
+.more.is-open svg,
+.price.is-open svg {
+  transform: rotate(180deg);
+}
+.price {
+  margin-left: 10px;
+  padding: 0 4px;
+  font-size: 13px;
+}
+.types {
+  gap: 2px;
+  margin-left: 8px;
+}
+.type {
+  width: 26px;
+}
+.icon {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bar-text);
+}
+.icon:hover {
+  color: var(--bar-hover);
+}
+
+/* ── Chart ── */
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+.chart {
+  position: absolute;
+  inset: 0;
+}
+.legend {
+  position: absolute;
+  left: 12px;
+  top: 6px;
+  right: 72px;
+  z-index: 2;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--legend-label);
+  font-variant-numeric: tabular-nums;
+}
+.legend .row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+.legend .v {
+  color: var(--legend-text);
+}
+.legend .up {
+  color: var(--up);
+}
+.legend .down {
+  color: var(--down);
+}
+.legend .mark {
+  color: var(--mark);
+}
+.legend .ma {
+  color: var(--ma);
+}
+.legend.vol {
+  top: auto;
+}
+
+.state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--bar-text);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 4;
+}
+.state[hidden] {
+  display: none;
+}
+.state button {
+  pointer-events: auto;
+  padding: 5px 14px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #101014;
+  font-weight: 500;
+}
+
+/* ── Menus ── */
+.pops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.pop {
+  position: absolute;
+  pointer-events: auto;
+  min-width: 120px;
+  padding: 4px 0;
+  border-radius: 4px;
+  border: 1px solid var(--pop-border);
+  background: var(--pop-bg);
+  color: var(--pop-text);
+  box-shadow: var(--pop-shadow);
+  font-size: 13px;
+}
+.pop button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 14px;
+  white-space: nowrap;
+}
+.pop button:hover {
+  background: var(--pop-hover);
+}
+.pop button.is-active {
+  color: var(--accent);
+}

@@ -1,0 +1,1490 @@
+/* Pro chart page (pro.html): the chart panel layout and colours of the Pro theme (CSS px).
+   Interval row 40 tall; drawing toolbar 55 wide (icons centred 25 in, pitch 36);
+   legend rows 24 tall inset 4 from the pane; bottom bar 37 tall (content centred 20.5 down).
+   Light theme: [data-theme='light']. */
+
+/* Inter (SIL Open Font License 1.1, vendor/fonts/Inter-OFL.txt), bundled: the Pro theme's UI font. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../vendor/fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('../vendor/fonts/inter-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url('../vendor/fonts/inter-latin-600-normal.woff2') format('woff2');
+}
+
+:root {
+  --bg: #101014;
+  --grid: #202124;
+  --up: #20b26c;
+  --down: #ef454a;
+  --mark: #ffb11a;
+  --accent: #ff9c2f;
+  --accent-hover: #ffc35c;
+  --bar-text: #6a6e72; /* interval row: labels, icons, "Last Traded Price" */
+  --bar-hover: #ffffff;
+  --bar-sep: #222227;
+  --icon: #adb1b8; /* drawing toolbar and bottom bar */
+  --icon-hover: #ffffff;
+  --sep: #4a4a4a;
+  --axis-text: #8b8b8e;
+  --dot: #dbdbdb; /* legend "·" separators */
+  --legend-bg: rgba(16, 16, 20, 0.5);
+  --toggle-bg: #ffffff; /* selected magnet square */
+  --toggle-fg: #101014;
+  --pop-bg: #1c1d22;
+  --pop-border: #2b2d33;
+  --pop-text: #dfe1e5;
+  --pop-muted: #81858c;
+  --pop-hover: #2a2c33;
+  --pop-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --switch-off: #3a3d44;
+  --font: Inter, -apple-system, 'system-ui', BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --grid: #f3f5f7;
+  --bar-text: #81858c;
+  --bar-hover: #121214;
+  --bar-sep: #e9eaec;
+  --icon: #81858c;
+  --icon-hover: #121214;
+  --sep: #dcdee0;
+  --dot: #4a4d52;
+  --legend-bg: rgba(255, 255, 255, 0.5);
+  --toggle-bg: #81858c;
+  --toggle-fg: #ffffff;
+  --pop-bg: #ffffff;
+  --pop-border: #e5e6e8;
+  --pop-text: #121214;
+  --pop-muted: #81858c;
+  --pop-hover: #f3f5f7;
+  --pop-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  --switch-off: #d5d8dc;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+body {
+  font: 13px/16px var(--font);
+  color: var(--bar-text);
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+}
+button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+svg {
+  display: block;
+  flex: none;
+}
+
+.app {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ── Interval / tools row ── */
+.bar {
+  flex: 0 0 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 2px 11px;
+  position: relative;
+  z-index: 3;
+}
+.bar-left {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.bar-right {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 12px;
+  height: 100%;
+  padding-left: 12px;
+}
+.ivs,
+.tools {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 100%;
+}
+.tools {
+  gap: 8px;
+}
+.sep {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 16px;
+  margin: 0 12px;
+  background: var(--bar-sep);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  color: var(--bar-text);
+  white-space: nowrap;
+  position: relative;
+}
+.btn:hover,
+.btn.is-open {
+  color: var(--bar-hover);
+}
+.btn.is-active,
+.btn.is-active:hover {
+  color: var(--accent);
+}
+.btn[disabled] {
+  cursor: default;
+  opacity: 0.35;
+  color: var(--bar-text);
+}
+.iv {
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.more {
+  padding: 0 2px;
+}
+.icon {
+  width: 16px;
+}
+.price {
+  gap: 5px;
+  padding: 0 2px 0 0;
+  font-size: 13px;
+}
+.more svg,
+.price svg {
+  transition: transform 0.15s;
+}
+.more.is-open svg,
+.price.is-open svg {
+  transform: rotate(180deg);
+}
+
+/* ── Body: drawing toolbar | chart + bottom bar ── */
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.side {
+  flex: 0 0 55px;
+  width: 55px;
+  padding: 6.5px 5px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  overflow-y: auto; /* buttons shrink to 30 px first, then the column scrolls */
+  scrollbar-width: none;
+  position: relative;
+  z-index: 2;
+}
+.tool {
+  position: relative;
+  flex: 0 1 36px;
+  width: 50px;
+  height: 36px;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon);
+}
+.tool > .glyph {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tool:hover {
+  color: var(--icon-hover);
+}
+.tool.is-active,
+.tool.is-active:hover {
+  color: var(--accent);
+}
+.tool.is-on > .glyph {
+  background: var(--toggle-bg);
+  color: var(--toggle-fg);
+}
+.tool > .arrow {
+  position: absolute;
+  right: 0;
+  top: calc(50% - 7px);
+  width: 9px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  color: var(--icon);
+  opacity: 0;
+}
+.tool:hover > .arrow {
+  opacity: 1;
+}
+.tool > .arrow:hover {
+  color: var(--icon-hover);
+  background: var(--pop-hover);
+}
+.side-sep {
+  flex: 0 0 13px;
+  width: 36px;
+  height: 13px;
+  margin-left: 0;
+  background: linear-gradient(var(--sep), var(--sep)) center / 36px 1px no-repeat;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chart {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  isolation: isolate; /* the chart library's pane-resize handles (z-index 20) stay under the popovers and toolbars */
+}
+
+/* ── Legend (HTML over the chart canvases) ── */
+.legend {
+  position: absolute;
+  inset: 0 0 37px 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.lg-pane {
+  position: absolute;
+  left: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: calc(100% - 70px);
+}
+.lg-row {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 6px 0 5px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--legend-bg);
+  color: var(--axis-text);
+  font-size: 13px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.lg-row > * {
+  flex: none;
+}
+.lg-title {
+  color: var(--axis-text);
+}
+.lg-dot {
+  color: var(--dot);
+  padding: 0 4px;
+}
+.lg-vals {
+  display: flex;
+  gap: 7px;
+  margin-left: 9px;
+}
+.lg-k {
+  color: var(--axis-text);
+}
+.lg-x {
+  /* Always laid out (faint until the row is hovered), so it is reachable even right after the
+     legend re-rendered under a resting mouse. */
+  pointer-events: auto;
+  display: inline-flex;
+  opacity: 0.35;
+  margin-left: 6px;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  color: var(--icon);
+}
+.lg-row[data-row='indicator'],
+.lg-row[data-row='main'] {
+  pointer-events: auto;
+}
+.lg-row:hover .lg-x,
+.lg-x:focus-visible {
+  opacity: 1;
+}
+/* Row buttons (eye, settings, more, ×): laid out always, shown on hover of the row. */
+.lg-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+}
+.lg-btns .lg-x {
+  margin-left: 0;
+  opacity: 0;
+}
+.lg-b {
+  pointer-events: auto;
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  color: var(--icon);
+  opacity: 0;
+}
+.lg-row:hover .lg-b,
+.lg-b:focus-visible {
+  opacity: 1;
+}
+.lg-row.is-hidden .lg-b[data-act='eye'] {
+  opacity: 0.8; /* a hidden one says so even at rest */
+}
+.lg-b:hover {
+  color: var(--icon-hover);
+  background: var(--pop-hover);
+}
+.lg-edit {
+  cursor: pointer;
+}
+.lg-edit:hover {
+  color: var(--icon-hover);
+}
+.lg-row.is-hidden > .lg-title,
+.lg-row.is-hidden > .lg-dot,
+.lg-row.is-hidden > .lg-vals {
+  opacity: 0.45;
+}
+.lg-x:hover {
+  color: var(--icon-hover);
+  background: var(--pop-hover);
+}
+.lg-toggle {
+  pointer-events: auto;
+  margin: 6px 0 0 6px;
+  width: 29px;
+  height: 21px;
+  border: 1px solid #3d3d3d;
+  border-radius: 3px;
+  background: rgba(16, 16, 20, 0.8);
+  color: var(--dot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+:root[data-theme='light'] .lg-toggle {
+  border-color: #dcdee0;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* ── Bottom bar ── */
+.bottom {
+  flex: 0 0 37px;
+  height: 37px;
+  display: flex;
+  align-items: flex-start;
+  padding: 6.5px 3.5px 0 8.5px;
+  color: var(--icon);
+  font-size: 14px;
+  position: relative;
+  z-index: 2;
+}
+.bottom .rb {
+  height: 28px;
+  padding: 0 7px;
+  color: var(--icon);
+  display: inline-flex;
+  align-items: center;
+}
+.bottom .rb:hover {
+  color: var(--icon-hover);
+}
+.bottom .rb.is-active,
+.bottom .rb.is-busy {
+  color: var(--accent);
+}
+.bottom .bsep {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 22px;
+  margin: 3px 3.5px 0;
+  background: var(--sep);
+}
+.bottom .spacer {
+  flex: 1 1 auto;
+}
+.bottom .clock {
+  height: 28px;
+  line-height: 28px;
+  padding: 0 5px 0 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bottom .bsep.r {
+  margin: 3px 5px 0 5px;
+}
+
+/* ── Loading / error state ── */
+.state {
+  position: absolute;
+  inset: 0 0 37px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--bar-text);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 4;
+}
+/* The old bars can stay drawn under a Go to's loading or error message: give the text a backing */
+.state div {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #262626;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: #dfe1e5;
+}
+:root[data-theme='light'] .state div {
+  background: #ffffff;
+  border: 1px solid #e5e6e8;
+  color: #121214;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.state button {
+  pointer-events: auto;
+  padding: 5px 14px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #101014;
+  font-weight: 600;
+}
+
+/* A short message over the chart (a save that failed, a limit reached); a click hides it */
+.note {
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  z-index: 8;
+  max-width: min(520px, calc(100% - 32px));
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #262626;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: #dfe1e5;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: default;
+}
+:root[data-theme='light'] .note {
+  background: #ffffff;
+  border: 1px solid #e5e6e8;
+  color: #121214;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Popovers (menus of the interval row and the drawing toolbar) ── */
+.pops {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.pop {
+  position: absolute;
+  pointer-events: auto;
+  min-width: 140px;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+  padding: 4px 0;
+  border-radius: 4px;
+  border: 1px solid var(--pop-border);
+  background: var(--pop-bg);
+  color: var(--pop-text);
+  box-shadow: var(--pop-shadow);
+  font-size: 13px;
+  line-height: 16px;
+  scrollbar-width: thin;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 14px;
+  text-align: left;
+  white-space: nowrap;
+  color: inherit;
+}
+.item:hover {
+  background: var(--pop-hover);
+}
+.item.is-active {
+  color: var(--accent);
+}
+.item[disabled] {
+  cursor: default;
+  color: var(--pop-muted);
+  background: none;
+}
+.item .grow {
+  flex: 1 1 auto;
+}
+.item .hint {
+  color: var(--pop-muted);
+  font-size: 12px;
+}
+.item .chk {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  visibility: hidden;
+}
+.item.is-active .chk {
+  visibility: visible;
+}
+.pop-title {
+  padding: 8px 14px 4px;
+  font-size: 12px;
+  color: var(--pop-muted);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 52px);
+  gap: 4px;
+  padding: 8px 12px;
+}
+.chip {
+  position: relative;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: inherit;
+}
+.chip:hover {
+  background: var(--pop-hover);
+}
+.chip.is-active {
+  color: var(--accent);
+}
+.chip[disabled] {
+  cursor: default;
+  color: var(--pop-muted);
+  background: none;
+}
+.editing .chip.is-pinned {
+  border-color: var(--accent);
+}
+.pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px 4px;
+  border-top: 1px solid var(--pop-border);
+  font-size: 12px;
+  color: var(--pop-muted);
+}
+.link {
+  color: var(--accent);
+  padding: 2px 0;
+}
+.switch {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  margin-left: auto;
+  border-radius: 8px;
+  background: var(--switch-off);
+  transition: background 0.15s;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.is-on .switch {
+  background: var(--accent);
+}
+.is-on .switch::after {
+  transform: translateX(12px);
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: 300px;
+}
+.text-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+}
+.text-form input {
+  width: 160px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--pop-border);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--pop-text);
+  font: inherit;
+  outline: none;
+}
+.text-form input:focus {
+  border-color: var(--accent);
+}
+.text-form button {
+  padding: 0 10px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: #101014;
+  font-weight: 600;
+}
+
+/* ── Price axis × time axis corner gear (opens the chart settings) ── */
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 37px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dot);
+  z-index: 2;
+}
+.corner:hover {
+  color: var(--accent);
+}
+.corner svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ── Floating "Scroll to the latest bar" (bottom right of the candle pane; kline.js places it) ── */
+.to-latest {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid var(--pop-border);
+  background: var(--pop-bg);
+  color: var(--icon);
+  box-shadow: var(--pop-shadow);
+  z-index: 4; /* under the replay toolbar (5) and the dialogs (20) */
+}
+.to-latest:hover {
+  color: var(--icon-hover);
+}
+
+/* ── Templates popover ── */
+.pop.tpl {
+  min-width: 260px;
+}
+.trow {
+  display: flex;
+  align-items: center;
+}
+.trow .item {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ticon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  color: var(--pop-muted);
+}
+.ticon:hover {
+  color: var(--pop-text);
+  background: var(--pop-hover);
+}
+.pop-empty {
+  padding: 4px 14px 8px;
+  color: var(--pop-muted);
+  font-size: 12px;
+}
+
+/* ── Bar replay ── */
+.chart.picking {
+  cursor: crosshair;
+}
+.replay {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #262626;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: #adb1b8;
+  white-space: nowrap;
+  font-size: 12px;
+}
+:root[data-theme='light'] .replay {
+  background: #ffffff;
+  color: #81858c;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e6e8;
+}
+.rp {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+.rp:hover {
+  color: var(--icon-hover);
+  background: rgba(255, 255, 255, 0.08);
+}
+:root[data-theme='light'] .rp:hover {
+  background: #f3f5f7;
+}
+.rp-play {
+  color: var(--accent);
+}
+.rp-text {
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.rp-speed {
+  min-width: 38px;
+}
+
+/* ── Dialogs ── */
+.dlg-back {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+:root[data-theme='light'] .dlg-back {
+  background: rgba(0, 0, 0, 0.2);
+}
+.dlg {
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  border: 1px solid var(--pop-border);
+  background: var(--pop-bg);
+  color: var(--pop-text);
+  box-shadow: var(--pop-shadow);
+  font-size: 13px;
+  line-height: 18px;
+  user-select: text;
+}
+.dlg.small {
+  width: min(320px, calc(100% - 24px));
+}
+.dlg.wide {
+  width: min(520px, calc(100% - 24px));
+  height: min(440px, calc(100% - 24px));
+}
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.dlg-x {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  color: var(--pop-muted);
+}
+.dlg-x:hover {
+  color: var(--pop-text);
+  background: var(--pop-hover);
+}
+.dlg-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dlg.wide .dlg-body {
+  flex-direction: row;
+  gap: 14px;
+  padding-left: 8px;
+}
+.dlg-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--pop-border);
+}
+.dlg-foot .left {
+  margin-right: auto;
+}
+.dbtn {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 4px;
+  border: 1px solid var(--pop-border);
+  color: var(--pop-text);
+}
+.dbtn:hover {
+  background: var(--pop-hover);
+}
+.dbtn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #101014;
+  font-weight: 600;
+}
+.dbtn.primary:hover {
+  background: var(--accent-hover);
+}
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.fld-l {
+  color: var(--pop-muted);
+  font-size: 12px;
+}
+.fld-h {
+  color: var(--pop-muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+.fld-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+.fld-row > * {
+  flex: 1 1 0;
+}
+.txt,
+.sel {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--pop-border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--pop-text);
+  font: inherit;
+  outline: none;
+  min-width: 0;
+}
+.txt:focus,
+.sel:focus {
+  border-color: var(--accent);
+}
+.txt.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.clr {
+  width: 52px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--pop-border);
+  border-radius: 4px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.dlg-err {
+  min-height: 18px;
+  color: var(--down);
+  font-size: 12px;
+}
+.dlg-err.ok {
+  color: var(--up);
+}
+.dtabs {
+  flex: 0 0 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dtab {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 4px;
+  text-align: left;
+  color: var(--pop-muted);
+}
+.dtab:hover {
+  color: var(--pop-text);
+  background: var(--pop-hover);
+}
+.dtab[aria-selected='true'] {
+  color: var(--accent);
+  background: var(--pop-hover);
+}
+/* Tabs in a row (the small Go to dialog) */
+.dtabs.row {
+  flex: none;
+  flex-direction: row;
+  gap: 4px;
+}
+.dtabs.row .dtab {
+  height: 28px;
+  text-align: center;
+}
+.dpane {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tgl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  text-align: left;
+  color: var(--pop-text);
+}
+.tgl[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.tgl .grow {
+  flex: 1 1 auto;
+}
+.dsub {
+  margin: 4px 0 -6px;
+}
+
+/* ── Drawing tools ── */
+.side::-webkit-scrollbar {
+  display: none;
+}
+.tool.is-active[data-tool='stay'] > .glyph,
+.tool[aria-pressed='true'] > .glyph {
+  color: var(--accent);
+}
+.chart[data-cursor='dot'] canvas {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='2.5' fill='%23adb1b8' stroke='%23101014'/%3E%3C/svg%3E") 6 6, crosshair !important;
+}
+.chart[data-cursor='arrow'] canvas {
+  cursor: default !important;
+}
+.chart[data-cursor='eraser'] canvas {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M3 14l8-8 6 6-6 6H7z' fill='%23adb1b8' stroke='%23101014'/%3E%3C/svg%3E") 4 16, pointer !important;
+}
+/* The axes keep their resize cursors (a drag scales them) under every drawing cursor; kline.js marks
+   their chart library widgets with data-tl-axis. */
+.chart [data-tl-axis='y'],
+.chart[data-cursor] [data-tl-axis='y'] canvas {
+  cursor: ns-resize !important;
+}
+.chart [data-tl-axis='x'],
+.chart[data-cursor] [data-tl-axis='x'] canvas {
+  cursor: ew-resize !important;
+}
+.pop.flyout {
+  min-width: 250px;
+  padding-bottom: 6px;
+}
+.frow {
+  display: flex;
+  align-items: center;
+}
+.frow .item {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 8px 5px 12px;
+}
+.ficon {
+  width: 22px;
+  height: 22px;
+  color: var(--pop-text);
+}
+.item.is-active .ficon {
+  color: var(--accent);
+}
+.star {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pop-muted);
+  opacity: 0.5;
+}
+.frow:hover .star,
+.star.is-on {
+  opacity: 1;
+}
+.star.is-on {
+  color: #ffb11a;
+}
+.menu-anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pop.ctx {
+  min-width: 200px;
+}
+.menu-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--pop-border);
+}
+.help-row {
+  display: flex;
+  gap: 10px;
+  padding: 3px 14px;
+  font-size: 11px;
+  color: var(--pop-muted);
+}
+.kbd {
+  flex: 0 0 130px;
+  color: var(--pop-text);
+}
+/* Floating toolbar of the selected drawing, and the favourites bar */
+.ftb,
+.favs {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 36px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: #262626;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: #adb1b8;
+  font-size: 11px;
+  user-select: none;
+}
+:root[data-theme='light'] .ftb,
+:root[data-theme='light'] .favs {
+  background: #ffffff;
+  border: 1px solid #e5e6e8;
+  color: #4a4d52;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.ftb-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 28px;
+  cursor: grab;
+  color: #565656;
+}
+.fb {
+  position: relative;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 4px;
+  gap: 3px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+.fb:hover,
+.fb.is-open {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--icon-hover);
+}
+:root[data-theme='light'] .fb:hover {
+  background: #f3f5f7;
+}
+.fb.is-active {
+  color: var(--accent);
+}
+.fb[aria-pressed='true'] {
+  color: var(--accent);
+}
+.sw {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 1px;
+}
+.fb-n {
+  font-variant-numeric: tabular-nums;
+}
+.pop.palette {
+  padding: 8px;
+  min-width: 0;
+}
+.pal-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 20px);
+  gap: 5px;
+}
+.pal {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+}
+.pal.is-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--pop-muted);
+  font-size: 12px;
+}
+.pal-op {
+  flex: 1 1 auto;
+}
+.pal-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.pal-sizes .dbtn {
+  height: 24px;
+  padding: 0 7px;
+}
+/* Inline text editor on the chart */
+.txt-edit {
+  position: absolute;
+  z-index: 7;
+  min-width: 140px;
+  min-height: 1.6em;
+  padding: 2px 4px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: var(--bg);
+  font-family: var(--font);
+  line-height: 1.3;
+  resize: both;
+  outline: none;
+}
+.txt.bad {
+  border-color: var(--down);
+}
+.txt:disabled {
+  opacity: 0.45;
+}
+textarea.txt {
+  height: auto;
+  padding: 6px 8px;
+  resize: vertical;
+  font-family: var(--font);
+}
+
+/* ── Indicators dialog (search, categories, list) ── */
+.dlg.ind {
+  width: min(680px, calc(100% - 24px));
+  height: min(500px, calc(100% - 24px));
+}
+.dlg.ind .dlg-body {
+  padding: 4px 0 0;
+  gap: 0;
+}
+.ind-search {
+  margin: 0 16px 10px;
+  flex: none;
+}
+.ind-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  border-top: 1px solid var(--pop-border);
+}
+.ind-cats {
+  flex: 0 0 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border-right: 1px solid var(--pop-border);
+  overflow: auto;
+}
+.ind-cat {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 4px;
+  text-align: left;
+  color: var(--pop-muted);
+  white-space: nowrap;
+}
+.ind-cat:hover {
+  color: var(--pop-text);
+  background: var(--pop-hover);
+}
+.ind-cat.is-on {
+  color: var(--accent);
+  background: var(--pop-hover);
+}
+.ind-list {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 4px 0;
+  scrollbar-width: thin;
+}
+.ind-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ind-row:hover,
+.ind-row.is-active {
+  background: var(--pop-hover);
+}
+.ind-row .star {
+  margin-right: 0;
+}
+.ind-row:hover .star,
+.ind-row.is-active .star {
+  opacity: 1;
+}
+.ind-chk {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+.ind-short {
+  flex: none;
+  min-width: 64px;
+  font-weight: 600;
+}
+.ind-row.is-on .ind-short {
+  color: var(--accent);
+}
+.ind-full {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--pop-muted);
+}
+.ind-where {
+  flex: none;
+  font-size: 11px;
+  color: var(--pop-muted);
+}
+.ind-row.fx .ind-short {
+  min-width: 0;
+}
+/* An indicator's Style tab: one row per figure */
+.ind-figrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ind-figrow .tgl {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ind-figrow .sel {
+  width: 70px;
+}
+.ind-figrow .fld-h {
+  flex: none;
+}
+
+/* ── Emojis (toolbar group, picker, floating toolbar) ── */
+.emo-glyph {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 18px;
+  line-height: 22px;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pop.emoji-pop {
+  padding: 4px 8px 8px;
+  min-width: 0;
+  width: 300px;
+}
+.emoji-pop .pop-title {
+  padding-left: 2px;
+  padding-right: 2px;
+}
+.emo-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 0;
+}
+.emo-tab {
+  width: 34px;
+  height: 28px;
+  border-radius: 4px;
+  font-size: 16px;
+  opacity: 0.6;
+}
+.emo-tab:hover,
+.emo-tab[aria-selected='true'] {
+  opacity: 1;
+  background: var(--pop-hover);
+}
+.emo-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 32px);
+  gap: 2px;
+}
+.emo-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 20px;
+  line-height: 32px;
+  text-align: center;
+}
+.emo-btn:hover {
+  background: var(--pop-hover);
+}
+.emo-btn.is-active {
+  outline: 1px solid var(--accent);
+}
+.fb-emo,
+.emo-in {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font);
+}
+.fb-emo {
+  font-size: 16px;
+  line-height: 16px;
+}
+.dlg[data-dlg='indicator'] {
+  height: min(500px, calc(100% - 24px));
+}
+.dlg[data-dlg='indicator'] .dpane[data-tab='style'] {
+  gap: 4px;
+}
+.ind-lines {
+  display: flex;
+  gap: 8px;
+}
+.ind-lines .dbtn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}

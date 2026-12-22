@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TradeEyeShot depth</title>
+    <link rel="stylesheet" href="src/depth.css" />
+    <!-- Shared settings (globalThis.TL), then the depth chart module. No inline or remote scripts (MV3 CSP). -->
+    <script src="src/chrome-shim.js"></script>
+    <script src="src/defaults.js"></script>
+    <script type="module" src="src/depth.js"></script>
+  </head>
+  <body>
+    <canvas id="depth" aria-label="Depth chart"></canvas>
+    <div id="tip" class="tip" hidden></div>
+    <div id="state" class="state" role="status" aria-live="polite">Loading order book…</div>
+  </body>
+</html>

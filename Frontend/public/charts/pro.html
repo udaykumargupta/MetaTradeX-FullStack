@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TradeEyeShot chart</title>
+    <link rel="stylesheet" href="src/kline.css" />
+    <!-- Shared settings (globalThis.TL), the bundled chart library (Apache-2.0, see
+         vendor/chart-core.LICENSE), then the chart module. No inline or remote scripts (MV3 CSP). -->
+    <script src="src/chrome-shim.js"></script>
+    <script src="src/defaults.js"></script>
+    <script src="vendor/chart-core.min.js"></script>
+    <script type="module" src="src/kline.js"></script>
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header id="bar" class="bar" role="toolbar" aria-label="Chart toolbar">
+        <div class="bar-left">
+          <div id="intervals" class="ivs" role="group" aria-label="Interval"></div>
+          <span class="sep" aria-hidden="true"></span>
+          <div id="tools" class="tools"></div>
+        </div>
+        <div id="bar-right" class="bar-right"></div>
+      </header>
+      <div class="main">
+        <nav id="side" class="side" aria-label="Drawing tools"></nav>
+        <div class="stage">
+          <div id="chart" class="chart"></div>
+          <div id="legend" class="legend" aria-live="off"></div>
+          <div id="state" class="state" role="status" aria-live="polite" hidden></div>
+          <footer id="bottom" class="bottom" aria-label="Time range and price scale"></footer>
+        </div>
+      </div>
+      <div id="pops" class="pops"></div>
+    </div>
+  </body>
+</html>
