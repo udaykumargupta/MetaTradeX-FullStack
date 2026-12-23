@@ -5,7 +5,8 @@
 //	GET /v1/quote?base=BTC | ?category=&symbol=       → best bid / ask and last price
 //	GET /v1/stream?category=&symbol=&group=1          → Server-Sent Events: meta, status, book, trades, ticker
 //
-// group is the order book's price step as a multiple of the market's tick.
+// group is the order book's price step as a multiple of the market's tick. Every route also takes net=testnet to
+// read the exchange's test network (its own prices and books, for trading with test funds) instead of the live one.
 package server
 
 import (
@@ -25,10 +26,20 @@ import (
 // MaxGroup bounds the price step a client may ask for, in ticks.
 const MaxGroup = 100000
 
+// Net is one exchange network: its REST client and the markets followed on it.
+type Net struct {
+	REST    *bybit.Client
+	Markets *bybit.Registry
+}
+
+// errNoNet answers a net= the server doesn't serve.
+var errNoNet = errors.New("unknown net: use live or testnet")
+
 // Server serves the API.
 type Server struct {
-	REST       *bybit.Client
-	Markets    *bybit.Registry
+	REST       *bybit.Client   // the live network
+	Markets    *bybit.Registry // the live network
+	Testnet    *Net            // optional: the test network, for net=testnet
 	Origins    map[string]bool // browser origins allowed to call the API
 	Log        *slog.Logger
 	MaxStreams int
@@ -73,8 +84,23 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
+// net picks the network a request asks for with ?net= (default live).
+func (s *Server) net(r *http.Request) (Net, error) {
+	switch r.URL.Query().Get("net") {
+	case "", "live":
+		return Net{REST: s.REST, Markets: s.Markets}, nil
+	case "testnet":
+		if s.Testnet != nil {
+			return *s.Testnet, nil
+		}
+	}
+	return Net{}, errNoNet
+}
+
 func errorStatus(err error) int {
 	switch {
+	case errors.Is(err, errNoNet):
+		return http.StatusBadRequest
 	case errors.Is(err, bybit.ErrNotFound):
 		return http.StatusNotFound
 	case errors.Is(err, bybit.ErrBusy):
@@ -85,18 +111,28 @@ func errorStatus(err error) int {
 }
 
 // instrument reads either ?base= or ?category=&symbol= and looks the market up.
-func (s *Server) instrument(r *http.Request) (bybit.Instrument, error) {
+func (s *Server) instrument(r *http.Request, n Net) (bybit.Instrument, error) {
 	q := r.URL.Query()
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
 	if base := q.Get("base"); base != "" {
-		return s.REST.Resolve(ctx, base)
+		return n.REST.Resolve(ctx, base)
 	}
-	return s.REST.Instrument(ctx, q.Get("category"), strings.ToUpper(q.Get("symbol")))
+	return n.REST.Instrument(ctx, q.Get("category"), strings.ToUpper(q.Get("symbol")))
+}
+
+// netInstrument resolves the network, then the market on it.
+func (s *Server) netInstrument(r *http.Request) (Net, bybit.Instrument, error) {
+	n, err := s.net(r)
+	if err != nil {
+		return n, bybit.Instrument{}, err
+	}
+	inst, err := s.instrument(r, n)
+	return n, inst, err
 }
 
 func (s *Server) resolve(w http.ResponseWriter, r *http.Request) {
-	inst, err := s.instrument(r)
+	_, inst, err := s.netInstrument(r)
 	if err != nil {
 		writeJSON(w, errorStatus(err), map[string]string{"error": err.Error()})
 		return
@@ -105,12 +141,12 @@ func (s *Server) resolve(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) quote(w http.ResponseWriter, r *http.Request) {
-	inst, err := s.instrument(r)
+	n, inst, err := s.netInstrument(r)
 	if err != nil {
 		writeJSON(w, errorStatus(err), map[string]string{"error": err.Error()})
 		return
 	}
-	if m := s.Markets.Running(inst.Category, inst.Symbol); m != nil {
+	if m := n.Markets.Running(inst.Category, inst.Symbol); m != nil {
 		if q, ok := m.Quote(); ok {
 			writeJSON(w, http.StatusOK, q)
 			return
@@ -118,7 +154,7 @@ func (s *Server) quote(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
-	q, err := s.REST.FetchQuote(ctx, inst)
+	q, err := n.REST.FetchQuote(ctx, inst)
 	if err != nil {
 		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
 		return
@@ -136,7 +172,7 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request) {
 		}
 		group = v
 	}
-	inst, err := s.instrument(r)
+	n, inst, err := s.netInstrument(r)
 	if err != nil {
 		http.Error(w, err.Error(), errorStatus(err))
 		return
@@ -148,7 +184,7 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "too many open streams", http.StatusServiceUnavailable)
 		return
 	}
-	m, release, err := s.Markets.Acquire(inst)
+	m, release, err := n.Markets.Acquire(inst)
 	if err != nil {
 		http.Error(w, err.Error(), errorStatus(err))
 		return

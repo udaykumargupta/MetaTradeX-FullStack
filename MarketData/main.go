@@ -7,6 +7,8 @@
 //	ALLOWED_ORIGINS  comma-separated browser origins       (default http://localhost:5173)
 //	BYBIT_REST       public REST base                     (default https://api.bybit.com)
 //	BYBIT_WS         public stream base                   (default wss://stream.bybit.com/v5/public)
+//	BYBIT_TESTNET_REST  test network REST base, for net=testnet (default https://api-testnet.bybit.com)
+//	BYBIT_TESTNET_WS    test network stream base             (default wss://stream-testnet.bybit.com/v5/public)
 //	MAX_MARKETS      markets followed at once             (default 32)
 //	MAX_STREAMS      open client streams                  (default 512)
 package main
@@ -53,8 +55,12 @@ func main() {
 		}
 	}
 	srv := &server.Server{
-		REST:       bybit.NewClient(env("BYBIT_REST", "https://api.bybit.com")),
-		Markets:    bybit.NewRegistry(ctx, env("BYBIT_WS", "wss://stream.bybit.com/v5/public"), envInt("MAX_MARKETS", 32), time.Minute, log),
+		REST:    bybit.NewClient(env("BYBIT_REST", "https://api.bybit.com")),
+		Markets: bybit.NewRegistry(ctx, env("BYBIT_WS", "wss://stream.bybit.com/v5/public"), envInt("MAX_MARKETS", 32), time.Minute, log),
+		Testnet: &server.Net{
+			REST:    bybit.NewClient(env("BYBIT_TESTNET_REST", "https://api-testnet.bybit.com")),
+			Markets: bybit.NewRegistry(ctx, env("BYBIT_TESTNET_WS", "wss://stream-testnet.bybit.com/v5/public"), envInt("MAX_MARKETS", 32), time.Minute, log),
+		},
 		Origins:    origins,
 		Log:        log,
 		MaxStreams: envInt("MAX_STREAMS", 512),

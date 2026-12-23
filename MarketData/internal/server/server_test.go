@@ -47,6 +47,11 @@ func TestOriginsAndValidation(t *testing.T) {
 			t.Errorf("group %s: %d", g, rec.Code)
 		}
 	}
+	for _, q := range []string{"net=mainnet&base=BTC", "net=testnet&base=BTC"} { // no testnet configured here
+		if rec := do(h, "/v1/quote?"+q, ""); rec.Code != http.StatusBadRequest {
+			t.Errorf("quote %s: %d", q, rec.Code)
+		}
+	}
 	for _, q := range []string{"category=futures&symbol=BTCUSDT", "category=linear&symbol=btc-usdt!", "base=%20"} {
 		if rec := do(h, "/v1/quote?"+q, ""); rec.Code != http.StatusNotFound {
 			t.Errorf("quote %s: %d", q, rec.Code)
