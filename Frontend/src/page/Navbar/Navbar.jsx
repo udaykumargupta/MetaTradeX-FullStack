@@ -5,12 +5,16 @@ import { useState } from "react";
 import Sidebar from "./Sidebar";
 import { useSelector } from "react-redux";
 import { NavLink, useNavigate } from "react-router-dom";
+import useLoginGate from "@/hooks/useLoginGate";
 
-// The top bar, in the exchange's style: logo, the main sections, coin search, Deposit and the account.
+// The top bar, in the exchange's style: logo, the main sections, coin search, then Deposit and the account, or
+// Log In / Sign Up for a signed-out visitor (who sees only the public sections).
 
 const LINKS = [
   ["/", "Markets"],
   ["/market/bitcoin", "Trade"],
+];
+const ACCOUNT_LINKS = [
   ["/portfolio", "Portfolio"],
   ["/watchlist", "Watchlist"],
   ["/activity", "Orders"],
@@ -27,6 +31,12 @@ const Logo = () => (
 const Navbar = () => {
   const { auth } = useSelector((store) => store);
   const navigate = useNavigate();
+  const { signedIn, toLogin } = useLoginGate();
+  const links = [
+    ...LINKS,
+    ...(signedIn ? ACCOUNT_LINKS : []),
+    ...(auth.user?.role === "ROLE_ADMIN" ? [["/admin/withdrawal", "Admin"]] : []),
+  ];
   const [coinId, setCoinId] = useState("");
 
   const handleSearch = (e) => {
@@ -61,7 +71,7 @@ const Navbar = () => {
           <Logo />
         </button>
         <nav className="hidden lg:flex items-center gap-5 text-[14px]">
-          {[...LINKS, ...(auth.user?.role === "ROLE_ADMIN" ? [["/admin/withdrawal", "Admin"]] : [])].map(([to, label]) => (
+          {links.map(([to, label]) => (
             <NavLink
               key={to}
               to={to}
@@ -90,20 +100,41 @@ const Navbar = () => {
             className="flex-1 min-w-0 bg-transparent text-[13px] text-[#eaecef] placeholder-[#71757a] outline-none"
           />
         </form>
-        <button
-          type="button"
-          onClick={() => navigate("/wallet")}
-          className="h-8 px-4 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
-        >
-          Deposit
-        </button>
-        <button type="button" onClick={() => navigate("/profile")} title={auth.user?.fullName} aria-label="Profile">
-          <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-[#1e2027] text-[#eaecef] text-sm font-semibold">
-              {auth.user?.fullName?.[0]?.toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-        </button>
+        {signedIn ? (
+          <>
+            <button
+              type="button"
+              onClick={() => navigate("/wallet")}
+              className="h-8 px-4 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+            >
+              Deposit
+            </button>
+            <button type="button" onClick={() => navigate("/profile")} title={auth.user?.fullName} aria-label="Profile">
+              <Avatar className="h-8 w-8">
+                <AvatarFallback className="bg-[#1e2027] text-[#eaecef] text-sm font-semibold">
+                  {auth.user?.fullName?.[0]?.toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => toLogin("/signin")}
+              className="h-8 px-3 text-[13px] font-semibold text-[#eaecef] hover:text-[#f7a600]"
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => toLogin("/signup")}
+              className="h-8 px-4 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+            >
+              Sign Up
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
