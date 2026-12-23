@@ -3,8 +3,13 @@
 
 export const MARKETDATA_URL = (import.meta.env.VITE_MARKETDATA_URL || "http://localhost:8095").replace(/\/+$/, "");
 
-export const streamUrl = ({ category, symbol }, group = 1) =>
-  `${MARKETDATA_URL}/v1/stream?${new URLSearchParams({ category, symbol, group: String(group) })}`;
+export const streamUrl = ({ category, symbol, net }, group = 1) =>
+  `${MARKETDATA_URL}/v1/stream?${new URLSearchParams({
+    category,
+    symbol,
+    group: String(group),
+    ...(net === "testnet" ? { net } : {}),
+  })}`;
 
 // "45386.40" → "45,386.40", keeping the decimals as sent.
 export const withCommas = (s) => {

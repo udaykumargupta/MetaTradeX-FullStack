@@ -3,11 +3,41 @@
 // site's localStorage, one entry per key; chrome.storage.onChanged reports changes made in this page and, through
 // the 'storage' event, in the other chart pages open at the same time (the views share their interval and
 // settings that way). Loaded before every other script of a chart page.
+//
+// With ?net=testnet in the page URL the page reads the exchange's test network instead: its REST and stream
+// hosts are swapped below (the trade screen's testnet account trades there, at testnet prices), and the
+// per-symbol storage (drawings, instruments) is kept apart from the live charts'.
+const MTX_TESTNET = new URLSearchParams(location.search).get('net') === 'testnet';
+
+(function () {
+  'use strict';
+  if (!MTX_TESTNET) return;
+  const HOSTS = [
+    [/^https:\/\/api\.(bybit|bytick)\.com(?=\/|$)/, 'https://api-testnet.bybit.com'],
+    [/^wss:\/\/stream\.(bybit|bytick)\.com(?=\/|$)/, 'wss://stream-testnet.bybit.com'],
+  ];
+  const toTestnet = (url) => {
+    let u = String(url);
+    for (const [from, to] of HOSTS) u = u.replace(from, to);
+    return u;
+  };
+  const realFetch = window.fetch.bind(window);
+  window.fetch = (input, init) =>
+    realFetch(typeof input === 'string' || input instanceof URL ? toTestnet(input) : new Request(toTestnet(input.url), input), init);
+  const RealWebSocket = window.WebSocket;
+  class TestnetWebSocket extends RealWebSocket {
+    constructor(url, protocols) {
+      super(toTestnet(url), protocols);
+    }
+  }
+  window.WebSocket = TestnetWebSocket;
+})();
+
 (function () {
   'use strict';
   if (globalThis.chrome && globalThis.chrome.storage && globalThis.chrome.storage.sync) return; // a real extension
 
-  const PREFIX = { sync: 'mtx-charts:sync:', local: 'mtx-charts:local:' };
+  const PREFIX = { sync: 'mtx-charts:sync:', local: MTX_TESTNET ? 'mtx-charts:testnet:local:' : 'mtx-charts:local:' };
   const listeners = new Set();
 
   const parse = (raw) => {

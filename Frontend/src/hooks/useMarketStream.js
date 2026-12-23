@@ -13,13 +13,14 @@ const empty = (key) => ({ key, status: "connecting", error: null, meta: null, bo
 export default function useMarketStream(market, group = 1) {
   const category = market?.category;
   const symbol = market?.symbol;
-  const key = category && symbol ? `${category}:${symbol}` : null;
+  const net = market?.net === "testnet" ? "testnet" : "live";
+  const key = category && symbol ? `${net}:${category}:${symbol}` : null;
   const [state, setState] = useState(() => empty(key));
 
   useEffect(() => {
     if (!key) return undefined;
     setState((s) => (s.key === key ? { ...s, status: "connecting" } : empty(key)));
-    const es = new EventSource(streamUrl({ category, symbol }, group));
+    const es = new EventSource(streamUrl({ category, symbol, net }, group));
     const on = (name, apply) =>
       es.addEventListener(name, (e) => {
         let data;
