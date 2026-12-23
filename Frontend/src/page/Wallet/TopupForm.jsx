@@ -37,7 +37,7 @@ const TopupForm = () => {
         <span className="mb-1.5 block text-[#adb1b8]">Amount</span>
         <span
           className={`flex items-center h-12 px-3 rounded-md bg-[#1e2027] border ${
-            error ? "border-[#ef454a]" : "border-transparent focus-within:border-[#f7a600]"
+            error ? "border-[#ef454a]" : "border-transparent focus-within:border-[#dc2626]"
           }`}
         >
           <span className="text-[#71757a] mr-1">$</span>
@@ -63,7 +63,7 @@ const TopupForm = () => {
             type="button"
             onClick={() => setAmount(String(q))}
             className={`h-8 rounded-md text-[12px] ${
-              value === q ? "bg-[#f7a600]/15 text-[#f7a600]" : "bg-[#1e2027] text-[#adb1b8] hover:text-[#eaecef]"
+              value === q ? "bg-[#dc2626]/15 text-[#dc2626]" : "bg-[#1e2027] text-[#adb1b8] hover:text-[#eaecef]"
             }`}
           >
             ${q.toLocaleString("en-US")}
@@ -82,10 +82,10 @@ const TopupForm = () => {
               aria-checked={method === id}
               onClick={() => setMethod(id)}
               className={`flex items-center gap-3 rounded-md border px-3 py-3 text-left ${
-                method === id ? "border-[#f7a600] bg-[#f7a600]/5" : "border-[#2a2d35] hover:border-[#5e6673]"
+                method === id ? "border-[#dc2626] bg-[#dc2626]/5" : "border-[#2a2d35] hover:border-[#5e6673]"
               }`}
             >
-              <Icon size={18} className={method === id ? "text-[#f7a600]" : "text-[#71757a]"} />
+              <Icon size={18} className={method === id ? "text-[#dc2626]" : "text-[#71757a]"} />
               <span>
                 <span className="block text-[14px] font-medium text-[#eaecef]">{name}</span>
                 <span className="block text-[11px] text-[#71757a]">{note}</span>
@@ -99,7 +99,7 @@ const TopupForm = () => {
       <button
         type="submit"
         disabled={amount === "" || !!error || busy}
-        className="h-11 rounded-md bg-[#f7a600] text-[14px] font-semibold text-[#101014] hover:bg-[#ffb11a] disabled:opacity-40"
+        className="h-11 rounded-md bg-[#dc2626] text-[14px] font-semibold text-white hover:bg-[#ef4444] disabled:opacity-40"
       >
         {busy ? "Opening payment page…" : `Continue to ${METHODS.find(([id]) => id === method)[1]}`}
       </button>

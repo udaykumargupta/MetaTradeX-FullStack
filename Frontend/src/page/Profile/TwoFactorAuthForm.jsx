@@ -41,7 +41,7 @@ const TwoFactorAuthForm = () => {
         />
         <FormNote error>{tried && !loading && error ? "That code didn't work. Check it and try again." : null}</FormNote>
         <SubmitButton loading={loading && tried}>Verify</SubmitButton>
-        <button type="button" onClick={() => navigate("/signin")} className="text-[13px] text-[#f7a600] hover:underline">
+        <button type="button" onClick={() => navigate("/signin")} className="text-[13px] text-[#dc2626] hover:underline">
           Back to log in
         </button>
       </form>

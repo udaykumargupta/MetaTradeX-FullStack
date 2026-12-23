@@ -45,7 +45,7 @@ const WithdrawalForm = () => {
         <span className="mb-1.5 block text-[#adb1b8]">Amount</span>
         <span
           className={`flex items-center h-12 px-3 rounded-md bg-[#1e2027] border ${
-            error ? "border-[#ef454a]" : "border-transparent focus-within:border-[#f7a600]"
+            error ? "border-[#ef454a]" : "border-transparent focus-within:border-[#dc2626]"
           }`}
         >
           <span className="text-[#71757a] mr-1">$</span>
@@ -62,7 +62,7 @@ const WithdrawalForm = () => {
           <button
             type="button"
             onClick={() => setAmount(String(Math.floor(balance)))}
-            className="text-[#f7a600] text-[12px] font-medium hover:underline"
+            className="text-[#dc2626] text-[12px] font-medium hover:underline"
           >
             Max
           </button>
@@ -74,7 +74,7 @@ const WithdrawalForm = () => {
         <p className="mb-1.5 text-[#adb1b8]">To</p>
         {bank ? (
           <div className="flex items-center gap-3 rounded-md border border-[#2a2d35] px-4 py-3">
-            <Landmark size={18} className="text-[#f7a600]" />
+            <Landmark size={18} className="text-[#dc2626]" />
             <div>
               <p className="text-[14px] font-medium text-[#eaecef]">{bank.bankName}</p>
               <p className="text-[12px] text-[#71757a] tabular-nums">
@@ -86,7 +86,7 @@ const WithdrawalForm = () => {
           <div className="rounded-md border border-dashed border-[#2a2d35] px-4 py-3 text-[#71757a]">
             No bank account yet.{" "}
             <DialogClose asChild>
-              <button type="button" onClick={() => navigate("/payment-details")} className="text-[#f7a600] hover:underline">
+              <button type="button" onClick={() => navigate("/payment-details")} className="text-[#dc2626] hover:underline">
                 Add one
               </button>
             </DialogClose>
@@ -99,7 +99,7 @@ const WithdrawalForm = () => {
           type="button"
           disabled={!ok}
           onClick={submit}
-          className="h-11 rounded-md bg-[#f7a600] text-[14px] font-semibold text-[#101014] hover:bg-[#ffb11a] disabled:opacity-40"
+          className="h-11 rounded-md bg-[#dc2626] text-[14px] font-semibold text-white hover:bg-[#ef4444] disabled:opacity-40"
         >
           Withdraw
         </button>

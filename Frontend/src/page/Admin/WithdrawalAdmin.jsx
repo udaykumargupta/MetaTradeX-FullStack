@@ -19,7 +19,7 @@ import { fmtNum } from "@/lib/marketData";
 // for confirmation. The backend refuses anyone who isn't an admin.
 
 const STATUS = {
-  PENDING: ["Pending", "bg-[#f7a600]/15 text-[#f7a600]"],
+  PENDING: ["Pending", "bg-[#dc2626]/15 text-[#dc2626]"],
   SUCCESS: ["Approved", "bg-[#20b26c]/15 text-[#20b26c]"],
   DECLINE: ["Declined", "bg-[#ef454a]/15 text-[#ef454a]"],
 };
@@ -131,7 +131,7 @@ const WithdrawalAdmin = () => {
                   aria-selected={filter === id}
                   onClick={() => setFilter(id)}
                   className={`h-12 text-[13px] font-medium border-b-2 ${
-                    filter === id ? "text-[#eaecef] border-[#f7a600]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+                    filter === id ? "text-[#eaecef] border-[#dc2626]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
                   }`}
                 >
                   {label}
@@ -139,7 +139,7 @@ const WithdrawalAdmin = () => {
               ))}
             </div>
           </div>
-          <label className="flex items-center gap-2 h-8 w-56 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#f7a600]">
+          <label className="flex items-center gap-2 h-8 w-56 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#dc2626]">
             <MagnifyingGlassIcon className="h-4 w-4 text-[#71757a] shrink-0" />
             <input
               value={query}

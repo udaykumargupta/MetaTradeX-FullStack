@@ -96,7 +96,7 @@ const StockDetails = () => {
                   onClick={() => setPanel(pid)}
                   className={`h-full text-[13px] font-medium border-b-2 ${
                     panel === pid
-                      ? "text-[#eaecef] border-[#f7a600]"
+                      ? "text-[#eaecef] border-[#dc2626]"
                       : "text-[#71757a] border-transparent hover:text-[#eaecef]"
                   }`}
                 >

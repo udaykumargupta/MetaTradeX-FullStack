@@ -23,7 +23,7 @@ const ACCOUNT_LINKS = [
 
 const Logo = () => (
   <span className="text-[17px] font-bold tracking-tight">
-    <span className="text-[#f7a600]">Meta</span>
+    <span className="text-[#dc2626]">Meta</span>
     <span className="text-[#eaecef]">TradeX</span>
   </span>
 );
@@ -77,7 +77,7 @@ const Navbar = () => {
               to={to}
               end={to === "/"}
               className={({ isActive }) =>
-                isActive ? "text-[#f7a600] font-medium" : "text-[#eaecef] hover:text-[#f7a600]"
+                isActive ? "text-[#dc2626] font-medium" : "text-[#eaecef] hover:text-[#dc2626]"
               }
             >
               {label}
@@ -89,7 +89,7 @@ const Navbar = () => {
       <div className="flex items-center gap-3">
         <form
           onSubmit={handleSearch}
-          className="hidden sm:flex items-center gap-2 h-9 w-56 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#f7a600]"
+          className="hidden sm:flex items-center gap-2 h-9 w-56 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#dc2626]"
         >
           <MagnifyingGlassIcon className="h-4 w-4 text-[#71757a] shrink-0" />
           <input
@@ -105,7 +105,7 @@ const Navbar = () => {
             <button
               type="button"
               onClick={() => navigate("/wallet")}
-              className="h-8 px-4 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+              className="h-8 px-4 rounded-md bg-[#dc2626] text-[13px] font-semibold text-white hover:bg-[#ef4444]"
             >
               Deposit
             </button>
@@ -122,14 +122,14 @@ const Navbar = () => {
             <button
               type="button"
               onClick={() => toLogin("/signin")}
-              className="h-8 px-3 text-[13px] font-semibold text-[#eaecef] hover:text-[#f7a600]"
+              className="h-8 px-3 text-[13px] font-semibold text-[#eaecef] hover:text-[#dc2626]"
             >
               Log In
             </button>
             <button
               type="button"
               onClick={() => toLogin("/signup")}
-              className="h-8 px-4 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+              className="h-8 px-4 rounded-md bg-[#dc2626] text-[13px] font-semibold text-white hover:bg-[#ef4444]"
             >
               Sign Up
             </button>

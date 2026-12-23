@@ -41,7 +41,7 @@ const SigninForm = () => {
         {...register("password", { required: "Enter your password" })}
       />
       <div className="flex justify-end -mt-2">
-        <button type="button" onClick={() => navigate("/forgot-password")} className="text-[13px] text-[#f7a600] hover:underline">
+        <button type="button" onClick={() => navigate("/forgot-password")} className="text-[13px] text-[#dc2626] hover:underline">
           Forgot password?
         </button>
       </div>
@@ -49,7 +49,7 @@ const SigninForm = () => {
       <SubmitButton loading={loading && tried}>Log in</SubmitButton>
       <p className="text-center text-[13px] text-[#71757a]">
         New to MetaTradeX?{" "}
-        <button type="button" onClick={() => navigate("/signup", { state, replace: true })} className="text-[#f7a600] hover:underline">
+        <button type="button" onClick={() => navigate("/signup", { state, replace: true })} className="text-[#dc2626] hover:underline">
           Create an account
         </button>
       </p>

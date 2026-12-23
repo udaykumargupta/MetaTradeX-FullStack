@@ -39,7 +39,7 @@ const CoinOrders = ({ coin, vd = 6 }) => {
             aria-selected={tab === id}
             onClick={() => setTab(id)}
             className={`h-full text-[13px] font-medium border-b-2 ${
-              tab === id ? "text-[#eaecef] border-[#f7a600]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+              tab === id ? "text-[#eaecef] border-[#dc2626]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
             }`}
           >
             {label}
@@ -50,11 +50,11 @@ const CoinOrders = ({ coin, vd = 6 }) => {
 
       {!signedIn ? (
         <p className="px-4 py-10 text-center text-[13px] text-[#71757a]">
-          <button type="button" onClick={() => toLogin("/signin")} className="text-[#f7a600] hover:underline">
+          <button type="button" onClick={() => toLogin("/signin")} className="text-[#dc2626] hover:underline">
             Log in
           </button>{" "}
           or{" "}
-          <button type="button" onClick={() => toLogin("/signup")} className="text-[#f7a600] hover:underline">
+          <button type="button" onClick={() => toLogin("/signup")} className="text-[#dc2626] hover:underline">
             sign up
           </button>{" "}
           to see your {tab === "orders" ? "orders" : "holding"}

@@ -89,7 +89,7 @@ const Activity = () => {
                   aria-selected={side === id}
                   onClick={() => setSide(id)}
                   className={`h-12 text-[13px] font-medium border-b-2 ${
-                    side === id ? "text-[#eaecef] border-[#f7a600]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+                    side === id ? "text-[#eaecef] border-[#dc2626]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
                   }`}
                 >
                   {label}
@@ -97,7 +97,7 @@ const Activity = () => {
               ))}
             </div>
           </div>
-          <label className="flex items-center gap-2 h-8 w-48 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#f7a600]">
+          <label className="flex items-center gap-2 h-8 w-48 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#dc2626]">
             <MagnifyingGlassIcon className="h-4 w-4 text-[#71757a] shrink-0" />
             <input
               value={query}

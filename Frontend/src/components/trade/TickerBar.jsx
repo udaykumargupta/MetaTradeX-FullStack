@@ -57,7 +57,7 @@ const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
           type="button"
           onClick={onToggleWatch}
           aria-label={watched ? "Remove from watchlist" : "Add to watchlist"}
-          className={watched ? "text-[#f7a600]" : "text-[#71757a] hover:text-[#eaecef]"}
+          className={watched ? "text-[#dc2626]" : "text-[#71757a] hover:text-[#eaecef]"}
         >
           {watched ? <StarFilledIcon className="h-4 w-4" /> : <StarIcon className="h-4 w-4" />}
         </button>
@@ -116,7 +116,7 @@ const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
           {perp && <Stat label={`Open Interest(${base})`}>{fmtCompact(ticker?.openInterest)}</Stat>}
           {perp && (
             <Stat label="Funding Rate / Countdown">
-              <span className="text-[#f7a600]">
+              <span className="text-[#dc2626]">
                 {ticker?.fundingRate ? `${(Number(ticker.fundingRate) * 100).toFixed(4)}%` : "--"}
               </span>
               {" / "}
@@ -124,7 +124,7 @@ const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
             </Stat>
           )}
           {stream.status !== "live" && (
-            <span className="text-[11px] text-[#f7a600] shrink-0">
+            <span className="text-[11px] text-[#dc2626] shrink-0">
               {stream.status === "offline" ? "Market data offline" : stream.status === "reconnecting" ? "Reconnecting…" : "Connecting…"}
             </span>
           )}

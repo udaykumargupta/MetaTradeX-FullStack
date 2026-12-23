@@ -25,7 +25,7 @@ const Auth = () => {
             aria-selected={active}
             onClick={() => navigate(to, { state, replace: true })}
             className={`h-11 text-[18px] font-semibold border-b-2 -mb-px ${
-              active ? "text-[#eaecef] border-[#f7a600]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+              active ? "text-[#eaecef] border-[#dc2626]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
             }`}
           >
             {label}

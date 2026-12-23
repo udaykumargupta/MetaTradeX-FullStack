@@ -59,7 +59,7 @@ const SignupForm = () => {
       <SubmitButton loading={loading && tried}>Create account</SubmitButton>
       <p className="text-center text-[13px] text-[#71757a]">
         Already have an account?{" "}
-        <button type="button" onClick={() => navigate("/signin", { state, replace: true })} className="text-[#f7a600] hover:underline">
+        <button type="button" onClick={() => navigate("/signin", { state, replace: true })} className="text-[#dc2626] hover:underline">
           Log in
         </button>
       </p>

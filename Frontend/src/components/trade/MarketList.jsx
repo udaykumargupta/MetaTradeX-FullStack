@@ -61,7 +61,7 @@ const MarketList = ({ currentId, onPicked, className = "", style, autoFocus = fa
   return (
     <div className={`flex flex-col min-h-0 bg-[#101014] text-[12px] tabular-nums ${className}`} style={style}>
       <div className="p-2">
-        <label className="flex items-center gap-2 h-8 px-2.5 rounded-md bg-[#1e2027] border border-transparent focus-within:border-[#f7a600]">
+        <label className="flex items-center gap-2 h-8 px-2.5 rounded-md bg-[#1e2027] border border-transparent focus-within:border-[#dc2626]">
           <MagnifyingGlassIcon className="h-3.5 w-3.5 text-[#71757a] shrink-0" />
           <input
             value={query}
@@ -85,7 +85,7 @@ const MarketList = ({ currentId, onPicked, className = "", style, autoFocus = fa
             aria-selected={tab === id}
             onClick={() => setTab(id)}
             className={`h-full border-b-2 font-medium ${
-              tab === id ? "text-[#eaecef] border-[#f7a600]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+              tab === id ? "text-[#eaecef] border-[#dc2626]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
             }`}
           >
             {label}
@@ -97,7 +97,7 @@ const MarketList = ({ currentId, onPicked, className = "", style, autoFocus = fa
         {SORTS.map(([key, label]) => (
           <button key={key} type="button" onClick={() => toggleSort(key)} className="text-right hover:text-[#eaecef]">
             {label}
-            {sort.key === key && <span className="text-[#f7a600]">{sort.dir === -1 ? " ↓" : " ↑"}</span>}
+            {sort.key === key && <span className="text-[#dc2626]">{sort.dir === -1 ? " ↓" : " ↑"}</span>}
           </button>
         ))}
       </div>
@@ -134,7 +134,7 @@ const MarketList = ({ currentId, onPicked, className = "", style, autoFocus = fa
                     if (!signedIn) return toLogin();
                     dispatch(addItemToWatchlist({ coinId: c.id, jwt: localStorage.getItem("jwt") }));
                   }}
-                  className={fav ? "text-[#f7a600]" : "text-[#5e6673] hover:text-[#adb1b8]"}
+                  className={fav ? "text-[#dc2626]" : "text-[#5e6673] hover:text-[#adb1b8]"}
                 >
                   {fav ? <StarFilledIcon className="h-3 w-3" /> : <StarIcon className="h-3 w-3" />}
                 </button>

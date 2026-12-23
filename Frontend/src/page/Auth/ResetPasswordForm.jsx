@@ -65,7 +65,7 @@ const ResetPasswordForm = () => {
             />
             <FormNote error>{error}</FormNote>
             <SubmitButton loading={loading}>Reset password</SubmitButton>
-            <button type="button" onClick={() => navigate("/signin")} className="text-[13px] text-[#f7a600] hover:underline">
+            <button type="button" onClick={() => navigate("/signin")} className="text-[13px] text-[#dc2626] hover:underline">
               Back to log in
             </button>
           </form>

@@ -35,7 +35,7 @@ function ActionDialog({ label, title, primary, children }) {
         <button
           type="button"
           className={`h-9 px-6 rounded-md text-[13px] font-semibold ${
-            primary ? "bg-[#f7a600] text-[#101014] hover:bg-[#ffb11a]" : "bg-[#1e2027] text-[#eaecef] hover:bg-[#2a2d35]"
+            primary ? "bg-[#dc2626] text-white hover:bg-[#ef4444]" : "bg-[#1e2027] text-[#eaecef] hover:bg-[#2a2d35]"
           }`}
         >
           {label}
@@ -126,13 +126,13 @@ export const Wallet = () => {
           </div>
         </div>
         <div className="mt-6 flex flex-wrap gap-6 text-[13px]">
-          <button type="button" onClick={() => navigate("/payment-details")} className="flex items-center gap-2 text-[#adb1b8] hover:text-[#f7a600]">
+          <button type="button" onClick={() => navigate("/payment-details")} className="flex items-center gap-2 text-[#adb1b8] hover:text-[#dc2626]">
             <Landmark size={15} /> Payment details
           </button>
-          <button type="button" onClick={() => navigate("/withdrawal")} className="flex items-center gap-2 text-[#adb1b8] hover:text-[#f7a600]">
+          <button type="button" onClick={() => navigate("/withdrawal")} className="flex items-center gap-2 text-[#adb1b8] hover:text-[#dc2626]">
             <ArrowUpRight size={15} /> Withdrawal history
           </button>
-          <button type="button" onClick={() => navigate("/portfolio")} className="flex items-center gap-2 text-[#adb1b8] hover:text-[#f7a600]">
+          <button type="button" onClick={() => navigate("/portfolio")} className="flex items-center gap-2 text-[#adb1b8] hover:text-[#dc2626]">
             <ShoppingCart size={15} /> Portfolio
           </button>
         </div>
@@ -149,7 +149,7 @@ export const Wallet = () => {
                 aria-selected={filter === id}
                 onClick={() => setFilter(id)}
                 className={`h-11 text-[13px] font-medium border-b-2 ${
-                  filter === id ? "text-[#eaecef] border-[#f7a600]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+                  filter === id ? "text-[#eaecef] border-[#dc2626]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
                 }`}
               >
                 {label}

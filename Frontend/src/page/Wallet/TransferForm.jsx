@@ -56,7 +56,7 @@ const TransferForm = () => {
       <span className="mb-1.5 block text-[#adb1b8]">{label}</span>
       <span
         className={`flex items-center h-11 px-3 rounded-md bg-[#1e2027] border ${
-          err ? "border-[#ef454a]" : "border-transparent focus-within:border-[#f7a600]"
+          err ? "border-[#ef454a]" : "border-transparent focus-within:border-[#dc2626]"
         }`}
       >
         {props.prefix && <span className="text-[#71757a] mr-1">{props.prefix}</span>}
@@ -95,7 +95,7 @@ const TransferForm = () => {
             <button
               type="button"
               onClick={() => set({ target: { name: "amount", value: String(Math.floor(balance)) } })}
-              className="text-[#f7a600] text-[12px] font-medium hover:underline"
+              className="text-[#dc2626] text-[12px] font-medium hover:underline"
             >
               Max
             </button>
@@ -115,7 +115,7 @@ const TransferForm = () => {
       <button
         type="submit"
         disabled={!ok || busy}
-        className="h-11 rounded-md bg-[#f7a600] text-[14px] font-semibold text-[#101014] hover:bg-[#ffb11a] disabled:opacity-40"
+        className="h-11 rounded-md bg-[#dc2626] text-[14px] font-semibold text-white hover:bg-[#ef4444] disabled:opacity-40"
       >
         {busy ? "Sending…" : "Send"}
       </button>

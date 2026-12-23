@@ -49,10 +49,10 @@ const PaymentDetails = () => {
         <div className="mt-6 grid gap-6 lg:grid-cols-[420px_minmax(0,1fr)]">
           {details ? (
             <div className="relative overflow-hidden rounded-xl p-6 h-[220px] flex flex-col justify-between bg-gradient-to-br from-[#2a2d35] via-[#1e2027] to-[#17181e] border border-[#2a2d35]">
-              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#f7a600]/10" aria-hidden="true" />
+              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#dc2626]/10" aria-hidden="true" />
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-[15px] font-semibold text-[#eaecef]">
-                  <Landmark size={18} className="text-[#f7a600]" /> {details.bankName}
+                  <Landmark size={18} className="text-[#dc2626]" /> {details.bankName}
                 </span>
                 <span className="text-[11px] px-2 py-0.5 rounded bg-[#20b26c]/15 text-[#20b26c]">Default</span>
               </div>
@@ -76,7 +76,7 @@ const PaymentDetails = () => {
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="mt-1 h-9 px-5 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+                className="mt-1 h-9 px-5 rounded-md bg-[#dc2626] text-[13px] font-semibold text-white hover:bg-[#ef4444]"
               >
                 Add bank account
               </button>
@@ -85,7 +85,7 @@ const PaymentDetails = () => {
 
           <div className="flex flex-col gap-4 text-[13px]">
             <div className="flex gap-3 rounded-md bg-[#17181e] p-4">
-              <ShieldCheck size={18} className="shrink-0 text-[#f7a600]" />
+              <ShieldCheck size={18} className="shrink-0 text-[#dc2626]" />
               <p className="text-[#adb1b8]">
                 Withdrawals go only to this account. Check the account number and IFSC before saving — money sent to a
                 wrong account may not come back.

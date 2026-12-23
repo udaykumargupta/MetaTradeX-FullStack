@@ -99,7 +99,7 @@ const OrderPanel = ({ coin, market, stream }) => {
       </div>
 
       <div className="flex gap-4 text-[13px]">
-        <span className="text-[#f7a600] font-medium border-b-2 border-[#f7a600] pb-1">Market</span>
+        <span className="text-[#dc2626] font-medium border-b-2 border-[#dc2626] pb-1">Market</span>
       </div>
 
       <div className="flex justify-between text-[#71757a]">
@@ -109,7 +109,7 @@ const OrderPanel = ({ coin, market, stream }) => {
         </span>
       </div>
 
-      <label className="flex items-center rounded-md bg-[#1e2027] border border-transparent focus-within:border-[#f7a600] px-3 h-10">
+      <label className="flex items-center rounded-md bg-[#1e2027] border border-transparent focus-within:border-[#dc2626] px-3 h-10">
         <span className="text-[#71757a] mr-2 shrink-0">{buy ? "Order Value" : "Quantity"}</span>
         <input
           type="number"
@@ -153,14 +153,14 @@ const OrderPanel = ({ coin, market, stream }) => {
           <button
             type="button"
             onClick={() => toLogin("/signin")}
-            className="h-10 rounded-md bg-[#f7a600] text-[14px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+            className="h-10 rounded-md bg-[#dc2626] text-[14px] font-semibold text-white hover:bg-[#ef4444]"
           >
             Log In
           </button>
           <button
             type="button"
             onClick={() => toLogin("/signup")}
-            className="h-10 rounded-md border border-[#2a2d35] text-[14px] font-semibold text-[#eaecef] hover:border-[#f7a600] hover:text-[#f7a600]"
+            className="h-10 rounded-md border border-[#2a2d35] text-[14px] font-semibold text-[#eaecef] hover:border-[#dc2626] hover:text-[#dc2626]"
           >
             Sign Up
           </button>

@@ -76,7 +76,7 @@ const CoinChart = ({ coinId, symbol, height = 560 }) => {
               role="tab"
               aria-selected={view === id}
               onClick={() => choose(id)}
-              className={`text-xs font-medium ${view === id ? "text-[#ff9c2f]" : "text-gray-500 hover:text-gray-200"}`}
+              className={`text-xs font-medium ${view === id ? "text-[#dc2626]" : "text-gray-500 hover:text-gray-200"}`}
             >
               {label}
             </button>

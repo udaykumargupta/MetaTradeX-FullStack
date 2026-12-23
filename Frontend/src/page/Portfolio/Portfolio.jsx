@@ -10,7 +10,7 @@ import { fmtNum, fmtUsd } from "@/lib/marketData";
 // split, and each holding with its average buy price, value and P&L. Prices come from the markets list when
 // the coin is in it, else from the coin's last stored price.
 
-const COLORS = ["#f7a600", "#20b26c", "#3b82f6", "#a855f7", "#ef454a", "#14b8a6", "#eab308", "#ec4899"];
+const COLORS = ["#dc2626", "#20b26c", "#3b82f6", "#a855f7", "#06b6d4", "#14b8a6", "#eab308", "#ec4899"];
 const CASH = "#5e6673";
 
 const signed = (v, d = 2) => `${v >= 0 ? "+" : "-"}$${fmtNum(Math.abs(v), d)}`;
@@ -74,7 +74,7 @@ const Portfolio = () => {
             <button
               type="button"
               onClick={() => navigate("/wallet")}
-              className="h-9 px-5 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+              className="h-9 px-5 rounded-md bg-[#dc2626] text-[13px] font-semibold text-white hover:bg-[#ef4444]"
             >
               Deposit
             </button>
@@ -192,7 +192,7 @@ const Portfolio = () => {
                     <button
                       type="button"
                       onClick={() => navigate(`/market/${r.coin.id}`)}
-                      className="h-7 px-3 rounded border border-[#f7a600] text-[12px] text-[#f7a600] hover:bg-[#f7a600] hover:text-[#101014]"
+                      className="h-7 px-3 rounded border border-[#dc2626] text-[12px] text-[#dc2626] hover:bg-[#dc2626] hover:text-white"
                     >
                       Trade
                     </button>

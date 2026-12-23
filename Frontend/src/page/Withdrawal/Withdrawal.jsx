@@ -12,7 +12,7 @@ import { bankAccount, maskAccount } from "@/utils/maskAccount";
 // destination and status, filterable by status.
 
 const STATUS = {
-  PENDING: ["Processing", "bg-[#f7a600]/15 text-[#f7a600]"],
+  PENDING: ["Processing", "bg-[#dc2626]/15 text-[#dc2626]"],
   SUCCESS: ["Completed", "bg-[#20b26c]/15 text-[#20b26c]"],
   DECLINE: ["Declined", "bg-[#ef454a]/15 text-[#ef454a]"],
 };
@@ -72,7 +72,7 @@ const Withdrawal = () => {
               <DialogTrigger asChild>
                 <button
                   type="button"
-                  className="h-9 px-5 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+                  className="h-9 px-5 rounded-md bg-[#dc2626] text-[13px] font-semibold text-white hover:bg-[#ef4444]"
                 >
                   Withdraw
                 </button>
@@ -104,7 +104,7 @@ const Withdrawal = () => {
                 aria-selected={filter === id}
                 onClick={() => setFilter(id)}
                 className={`h-11 text-[13px] font-medium border-b-2 ${
-                  filter === id ? "text-[#eaecef] border-[#f7a600]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
+                  filter === id ? "text-[#eaecef] border-[#dc2626]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
                 }`}
               >
                 {label}

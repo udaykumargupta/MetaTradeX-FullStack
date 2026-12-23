@@ -123,7 +123,7 @@ const Home = () => {
                   onClick={() => handleCategory(id)}
                   className={`h-9 text-[14px] font-medium border-b-2 ${
                     category === id
-                      ? "text-[#eaecef] border-[#f7a600]"
+                      ? "text-[#eaecef] border-[#dc2626]"
                       : "text-[#71757a] border-transparent hover:text-[#eaecef]"
                   }`}
                 >
@@ -131,7 +131,7 @@ const Home = () => {
                 </button>
               ))}
             </div>
-            <label className="flex items-center gap-2 h-8 w-48 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#f7a600]">
+            <label className="flex items-center gap-2 h-8 w-48 px-3 rounded-full bg-[#1e2027] border border-transparent focus-within:border-[#dc2626]">
               <MagnifyingGlassIcon className="h-4 w-4 text-[#71757a] shrink-0" />
               <input
                 value={query}
@@ -172,7 +172,7 @@ const Home = () => {
                 aria-current={n === page ? "page" : undefined}
                 onClick={() => setCurrentPage(n)}
                 className={`h-7 min-w-7 px-2 rounded ${
-                  n === page ? "bg-[#f7a600] text-[#101014] font-semibold" : "text-[#adb1b8] hover:bg-white/5"
+                  n === page ? "bg-[#dc2626] text-white font-semibold" : "text-[#adb1b8] hover:bg-white/5"
                 }`}
               >
                 {n}
@@ -223,7 +223,7 @@ const Home = () => {
               type="button"
               disabled={!selectedCoin}
               onClick={() => navigate(`/market/${selectedCoinId}`)}
-              className="h-8 px-5 rounded-md bg-[#f7a600] text-[13px] font-semibold text-[#101014] hover:bg-[#ffb11a] disabled:opacity-40 shrink-0"
+              className="h-8 px-5 rounded-md bg-[#dc2626] text-[13px] font-semibold text-white hover:bg-[#ef4444] disabled:opacity-40 shrink-0"
             >
               Trade
             </button>
@@ -256,7 +256,7 @@ const Home = () => {
                 <div
                   key={index}
                   className={`max-w-[85%] rounded-lg px-3 py-2 ${
-                    chat.sender === "user" ? "self-end bg-[#f7a600] text-[#101014]" : "self-start bg-[#1e2027] text-[#eaecef]"
+                    chat.sender === "user" ? "self-end bg-[#dc2626] text-white" : "self-start bg-[#1e2027] text-[#eaecef]"
                   }`}
                 >
                   {chat.message}
@@ -265,7 +265,7 @@ const Home = () => {
             </div>
             <div className="border-t border-[#2a2d35] p-2">
               <input
-                className="w-full h-10 px-3 rounded-md bg-[#1e2027] text-[13px] text-[#eaecef] placeholder-[#71757a] outline-none focus:ring-1 focus:ring-[#f7a600]"
+                className="w-full h-10 px-3 rounded-md bg-[#1e2027] text-[13px] text-[#eaecef] placeholder-[#71757a] outline-none focus:ring-1 focus:ring-[#dc2626]"
                 placeholder="Ask about a coin and press Enter"
                 onChange={(e) => setInputValue(e.target.value)}
                 value={inputValue}
@@ -277,7 +277,7 @@ const Home = () => {
         <button
           type="button"
           onClick={() => setIsBotRelease((v) => !v)}
-          className="flex items-center gap-2 h-11 px-5 rounded-full bg-[#f7a600] text-[#101014] font-semibold shadow-lg hover:bg-[#ffb11a]"
+          className="flex items-center gap-2 h-11 px-5 rounded-full bg-[#dc2626] text-white font-semibold shadow-lg hover:bg-[#ef4444]"
         >
           <MessageCircle size={20} />
           Chat Bot

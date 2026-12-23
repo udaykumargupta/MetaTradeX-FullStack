@@ -11,7 +11,7 @@ export const AuthInput = forwardRef(function AuthInput({ label, type = "text", e
       {label && <span className="mb-1.5 block text-[13px] text-[#adb1b8]">{label}</span>}
       <span
         className={`flex items-center h-11 px-3 rounded-md bg-[#1e2027] border ${
-          error ? "border-[#ef454a]" : "border-transparent focus-within:border-[#f7a600]"
+          error ? "border-[#ef454a]" : "border-transparent focus-within:border-[#dc2626]"
         }`}
       >
         <input
@@ -41,7 +41,7 @@ export function SubmitButton({ loading, children }) {
     <button
       type="submit"
       disabled={loading}
-      className="w-full h-11 rounded-md bg-[#f7a600] text-[14px] font-semibold text-[#101014] hover:bg-[#ffb11a] disabled:opacity-50"
+      className="w-full h-11 rounded-md bg-[#dc2626] text-[14px] font-semibold text-white hover:bg-[#ef4444] disabled:opacity-50"
     >
       {loading ? "Please wait…" : children}
     </button>

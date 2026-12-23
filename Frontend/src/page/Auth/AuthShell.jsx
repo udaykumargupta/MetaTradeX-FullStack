@@ -13,7 +13,7 @@ const FEATURES = [
 
 const Logo = ({ className = "" }) => (
   <span className={`font-bold tracking-tight ${className}`}>
-    <span className="text-[#f7a600]">Meta</span>
+    <span className="text-[#dc2626]">Meta</span>
     <span className="text-[#eaecef]">TradeX</span>
   </span>
 );
@@ -45,13 +45,13 @@ const AuthShell = ({ children }) => (
       </Link>
       <div className="relative z-10">
         <h1 className="text-[36px] font-bold leading-tight">
-          Trade crypto on <span className="text-[#f7a600]">live markets</span>
+          Trade crypto on <span className="text-[#dc2626]">live markets</span>
         </h1>
         <p className="mt-3 text-[15px] text-[#adb1b8]">Real-time prices, a full trading chart and your portfolio in one place.</p>
         <ul className="mt-10 flex flex-col gap-6">
           {FEATURES.map(([Icon, title, text]) => (
             <li key={title} className="flex gap-4">
-              <span className="h-10 w-10 shrink-0 rounded-lg bg-[#f7a600]/10 text-[#f7a600] flex items-center justify-center">
+              <span className="h-10 w-10 shrink-0 rounded-lg bg-[#dc2626]/10 text-[#dc2626] flex items-center justify-center">
                 <Icon size={18} />
               </span>
               <span>

@@ -29,7 +29,7 @@ const Watchlist = () => {
       <section className="bg-[#101014] rounded-md">
         <div className="flex items-center justify-between px-4 h-14 border-b border-[#1f2128]">
           <div className="flex items-center gap-2">
-            <StarFilledIcon className="h-4 w-4 text-[#f7a600]" />
+            <StarFilledIcon className="h-4 w-4 text-[#dc2626]" />
             <h1 className="text-[16px] font-semibold text-[#eaecef]">Favorites</h1>
             <span className="text-[12px] text-[#71757a]">{rows.length} coins</span>
           </div>
@@ -87,7 +87,7 @@ const Watchlist = () => {
                             e.stopPropagation();
                             dispatch(addItemToWatchlist({ coinId: c.id, jwt }));
                           }}
-                          className="text-[#f7a600] hover:text-[#71757a]"
+                          className="text-[#dc2626] hover:text-[#71757a]"
                         >
                           <StarFilledIcon className="h-4 w-4" />
                         </button>
@@ -122,7 +122,7 @@ const Watchlist = () => {
                           e.stopPropagation();
                           navigate(`/market/${c.id}`);
                         }}
-                        className="h-7 px-3 rounded border border-[#f7a600] text-[12px] text-[#f7a600] hover:bg-[#f7a600] hover:text-[#101014]"
+                        className="h-7 px-3 rounded border border-[#dc2626] text-[12px] text-[#dc2626] hover:bg-[#dc2626] hover:text-white"
                       >
                         Trade
                       </button>

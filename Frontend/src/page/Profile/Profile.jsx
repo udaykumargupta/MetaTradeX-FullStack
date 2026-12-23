@@ -85,7 +85,7 @@ const Profile = () => {
 
   const badge = (on, onText, offText) => (
     <span
-      className={`text-[12px] px-2 py-0.5 rounded ${on ? "bg-[#20b26c]/15 text-[#20b26c]" : "bg-[#f7a600]/15 text-[#f7a600]"}`}
+      className={`text-[12px] px-2 py-0.5 rounded ${on ? "bg-[#20b26c]/15 text-[#20b26c]" : "bg-[#dc2626]/15 text-[#dc2626]"}`}
     >
       {on ? onText : offText}
     </span>
@@ -94,7 +94,7 @@ const Profile = () => {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#0b0b0f] p-1 flex flex-col gap-1">
       <section className="bg-[#101014] rounded-md p-6 flex flex-wrap items-center gap-5">
-        <span className="h-16 w-16 rounded-full bg-[#f7a600] text-[#101014] text-[26px] font-bold flex items-center justify-center">
+        <span className="h-16 w-16 rounded-full bg-[#dc2626] text-white text-[26px] font-bold flex items-center justify-center">
           {user?.fullName?.[0]?.toUpperCase() || "?"}
         </span>
         <div className="flex-1 min-w-0">
@@ -150,7 +150,7 @@ const Profile = () => {
               </AlertDialogContent>
             </AlertDialog>
           ) : (
-            <button type="button" onClick={startEnable} className={`${btn} bg-[#f7a600] text-[#101014] hover:bg-[#ffb11a]`}>
+            <button type="button" onClick={startEnable} className={`${btn} bg-[#dc2626] text-white hover:bg-[#ef4444]`}>
               Turn on
             </button>
           )}

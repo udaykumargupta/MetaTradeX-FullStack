@@ -16,8 +16,8 @@ const COLUMNS = [
 function SortMark({ active, dir }) {
   return (
     <span className="inline-flex flex-col ml-1 leading-[6px] text-[8px] align-middle">
-      <span className={active && dir === "asc" ? "text-[#f7a600]" : "text-[#5e6673]"}>▲</span>
-      <span className={active && dir === "desc" ? "text-[#f7a600]" : "text-[#5e6673]"}>▼</span>
+      <span className={active && dir === "asc" ? "text-[#dc2626]" : "text-[#5e6673]"}>▲</span>
+      <span className={active && dir === "desc" ? "text-[#dc2626]" : "text-[#5e6673]"}>▼</span>
     </span>
   );
 }
@@ -99,7 +99,7 @@ const AssetTable = ({ coins, selectedId, onSelect, sort, onSort, loading }) => {
                       e.stopPropagation();
                       navigate(`/market/${item.id}`);
                     }}
-                    className="h-7 px-3 rounded border border-[#f7a600] text-[12px] text-[#f7a600] hover:bg-[#f7a600] hover:text-[#101014]"
+                    className="h-7 px-3 rounded border border-[#dc2626] text-[12px] text-[#dc2626] hover:bg-[#dc2626] hover:text-white"
                   >
                     Trade
                   </button>
