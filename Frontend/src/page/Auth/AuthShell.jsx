@@ -1,6 +1,9 @@
 import { BarChart3, BookOpen, Zap } from "lucide-react";
+import { ArrowLeftIcon } from "@radix-ui/react-icons";
+import { Link } from "react-router-dom";
 
-// The signed-out screens' frame, exchange style: a brand panel on the left (wide screens) and the form card.
+// The log-in screens' frame, exchange style: a brand panel on the left (wide screens) and the form card. The logo
+// and "Back to markets" return to the public site.
 
 const FEATURES = [
   [BookOpen, "Live order books", "Every coin's book and trades, streamed as they happen"],
@@ -37,7 +40,9 @@ function Candles() {
 const AuthShell = ({ children }) => (
   <div className="min-h-screen flex bg-[#0b0b0f] text-[#eaecef]">
     <aside className="relative hidden lg:flex w-[45%] max-w-[640px] flex-col justify-between overflow-hidden p-12 bg-gradient-to-br from-[#17181e] via-[#101014] to-[#0b0b0f] border-r border-[#1f2128]">
-      <Logo className="text-[22px]" />
+      <Link to="/" className="self-start">
+        <Logo className="text-[22px]" />
+      </Link>
       <div className="relative z-10">
         <h1 className="text-[36px] font-bold leading-tight">
           Trade crypto on <span className="text-[#f7a600]">live markets</span>
@@ -62,7 +67,12 @@ const AuthShell = ({ children }) => (
     </aside>
     <main className="flex-1 flex items-center justify-center p-6">
       <div className="w-full max-w-[400px]">
-        <Logo className="lg:hidden block text-center text-[24px] mb-8" />
+        <Link to="/" className="lg:hidden block text-center mb-8">
+          <Logo className="text-[24px]" />
+        </Link>
+        <Link to="/" className="inline-flex items-center gap-1.5 mb-6 text-[13px] text-[#71757a] hover:text-[#eaecef]">
+          <ArrowLeftIcon /> Back to markets
+        </Link>
         {children}
       </div>
     </main>

@@ -152,8 +152,11 @@ export const disableTwoFactorAuth = (jwt) => async (dispatch) => {
   }
 };
 
+// Logging out reloads on the home page: a fresh start, so the account's wallet, orders and watchlist don't stay
+// in memory for the next visitor.
 export const logout = () => (dispatch) => {
   localStorage.clear();
   sessionStorage.clear();
   dispatch({ type: LOGOUT });
+  window.location.assign("/");
 };
