@@ -23,10 +23,11 @@ import java.util.List;
 public class JwtTokenValidator extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String jwt=request.getHeader(JwtConstant.JWT_HEADER);
-        if(jwt!=null){
-            //Bearer
-            jwt=jwt.substring(7);
+        String header=request.getHeader(JwtConstant.JWT_HEADER);
+        // A missing, malformed or expired token leaves the request anonymous: public routes still answer and
+        // /api/** is refused by the security rules, instead of the whole request failing with a 500.
+        if(header!=null && header.startsWith("Bearer ")){
+            String jwt=header.substring(7);
             try {
 
                 SecretKey key= Keys.hmacShaKeyFor(JwtConstant.SECRETE_KEY.getBytes());
@@ -47,7 +48,7 @@ public class JwtTokenValidator extends OncePerRequestFilter {
 
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }catch (Exception e){
-                throw new RuntimeException("Invalid Token");
+                SecurityContextHolder.clearContext();
             }
         }
         filterChain.doFilter(request,response);
