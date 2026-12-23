@@ -13,10 +13,12 @@ import { fetchCoinDetails } from "@/State/Coin/Action";
 import { addItemToWatchlist, getUserWatchlist } from "@/State/Watchlist/Action";
 import { existInWatchlist } from "@/utils/existInWatchlist";
 import useLoginGate from "@/hooks/useLoginGate";
+import { saveAccount, savedAccount, testnetApi } from "@/lib/testnet";
 
 // The coin's trade screen: the market header, the chart, the live order book and trades (from the MarketData
 // service), the order form and, below, the user's orders in the coin. A coin with no exchange market keeps
-// the CoinGecko chart and price and has no book.
+// the CoinGecko chart and price and has no book. With the Bybit testnet account chosen (and its key connected),
+// the chart, book, trades and orders all follow the testnet market instead, since that is where orders fill.
 
 const Chart = memo(CoinChart); // the book ticks 10 times a second; the chart's frames need not re-render
 const CHART_HEIGHT = 600;
@@ -30,14 +32,19 @@ const StockDetails = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { signedIn, gate } = useLoginGate();
+  const [account, setAccount] = useState(savedAccount);
+  const [testnet, setTestnet] = useState(null); // the key's status, null until known
+  const [placed, setPlaced] = useState(0); // bumped after a testnet order: the lists below refresh
+  const net = signedIn && account === "testnet" && testnet?.connected ? "testnet" : "live";
   const details = coin.coinDetails?.id === id ? coin.coinDetails : null; // the details are this coin's
   const symbol = details?.symbol || null;
   const base = baseOf(symbol);
 
-  const [market, setMarket] = useState({ base: null, value: undefined }); // value: undefined = looking it up
+  const [market, setMarket] = useState({ key: null, value: undefined }); // value: undefined = looking it up
   const [group, setGroup] = useState(1);
   const [panel, setPanel] = useState("book");
-  const m = market.base === base ? market.value : undefined;
+  const marketKey = base ? `${net}:${base}` : null;
+  const m = market.key === marketKey ? market.value : undefined;
   const stream = useMarketStream(m || null, group);
 
   useEffect(() => {
@@ -46,19 +53,32 @@ const StockDetails = () => {
 
   useEffect(() => {
     if (signedIn) dispatch(getUserWatchlist(localStorage.getItem("jwt")));
+    if (!signedIn) {
+      setTestnet(null);
+      return;
+    }
+    testnetApi
+      .status()
+      .then(setTestnet)
+      .catch(() => setTestnet({ connected: false }));
   }, [signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const chooseAccount = (a) => {
+    saveAccount(a);
+    setAccount(a);
+  };
+
   useEffect(() => {
-    if (!base) return undefined;
+    if (!marketKey) return undefined;
     let live = true;
     setGroup(1);
-    findMarket(base)
-      .then((value) => live && setMarket({ base, value }))
-      .catch(() => live && setMarket({ base, value: null }));
+    findMarket(base, net)
+      .then((value) => live && setMarket({ key: marketKey, value }))
+      .catch(() => live && setMarket({ key: marketKey, value: null }));
     return () => {
       live = false;
     };
-  }, [base]);
+  }, [marketKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleWatch = gate(() =>
     dispatch(addItemToWatchlist({ coinId: details?.id, jwt: localStorage.getItem("jwt") }))
@@ -81,7 +101,7 @@ const StockDetails = () => {
         }`}
       >
         <div className={hasBook ? "md:col-span-2 xl:col-span-1" : "md:col-span-1"}>
-          <Chart coinId={id} symbol={symbol} height={CHART_HEIGHT} />
+          <Chart coinId={id} symbol={symbol} height={CHART_HEIGHT} net={net} />
         </div>
 
         {hasBook && (
@@ -113,11 +133,19 @@ const StockDetails = () => {
         )}
 
         <div className="bg-[#101014] rounded-md">
-          <OrderPanel coin={details} market={m} stream={stream} />
+          <OrderPanel
+            coin={details}
+            market={m}
+            stream={stream}
+            account={account}
+            onAccount={chooseAccount}
+            testnetConnected={Boolean(testnet?.connected)}
+            onPlaced={() => setPlaced((n) => n + 1)}
+          />
         </div>
       </div>
 
-      <CoinOrders coin={details} vd={stream.meta?.sizeDecimals ?? m?.vd ?? 6} />
+      <CoinOrders coin={details} vd={stream.meta?.sizeDecimals ?? m?.vd ?? 6} market={net === "testnet" ? m : undefined} placed={placed} />
     </div>
   );
 };
