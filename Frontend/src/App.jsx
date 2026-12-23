@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Outlet, Route, Routes } from "react-router-dom";
 import Home from "./page/home/Home";
 import Navbar from "./page/Navbar/Navbar";
 import Portfolio from "./page/Portfolio/Portfolio";
@@ -19,6 +19,7 @@ import ForgotPasswordForm from "./page/Auth/ForgotPasswordForm";
 import ResetPasswordForm from "./page/Auth/ResetPasswordForm";
 import TwoFactorAuthForm from "./page/Profile/TwoFactorAuthForm";
 import WithdrawalAdmin from "./page/Admin/WithdrawalAdmin";
+import { GuestOnly, RequireAuth } from "./components/RequireAuth";
 
 
 function App() {
@@ -32,41 +33,40 @@ function App() {
   }, [auth.jwt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <>
-      {auth.user ? (
-        // --- PROTECTED ROUTES ---
-        // These pages are only for logged-in users.
-        <div>
-          <Navbar />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/portfolio" element={<Portfolio />} />
-            <Route path="/activity" element={<Activity />} />
-            <Route path="/wallet" element={<Wallet />} />
-            <Route path="/withdrawal" element={<Withdrawal />} />
-            <Route path="/payment-details" element={<PaymentDetails />} />
-            <Route path="/market/:id" element={<StockDetails />} />
-            <Route path="/watchlist" element={<Watchlist />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/search" element={<SearchCoin />} />
-            <Route path="/admin/withdrawal" element={<WithdrawalAdmin />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </div>
-      ) : (
-        // --- PUBLIC ROUTES ---
-        // These pages are for users who are NOT logged in.
-        <Routes>
-          <Route path="/" element={<Auth />} />
-          <Route path="/forgot-password" element={<ForgotPasswordForm />} />
-          <Route path="/reset-password" element={<ResetPasswordForm />} />
-          <Route path="/two-factor-auth" element={<TwoFactorAuthForm />} />
-          {/* If a non-logged-in user tries any other URL, show the Auth page */}
-          <Route path="*" element={<Auth />} />
-        </Routes>
-      )}
-    </>
+    <Routes>
+      {/* Log-in screens (their own full-page layout) */}
+      <Route path="/signin" element={<GuestOnly><Auth /></GuestOnly>} />
+      <Route path="/signup" element={<GuestOnly><Auth /></GuestOnly>} />
+      <Route path="/forgot-password" element={<ForgotPasswordForm />} />
+      <Route path="/reset-password" element={<ResetPasswordForm />} />
+      <Route path="/two-factor-auth" element={<TwoFactorAuthForm />} />
+
+      <Route element={<WithNavbar />}>
+        {/* Public, as on any exchange: markets, coin search and the trade screen (its order panel asks to log in) */}
+        <Route path="/" element={<Home />} />
+        <Route path="/market/:id" element={<StockDetails />} />
+        <Route path="/search" element={<SearchCoin />} />
+
+        {/* Account pages: signed-out visitors go to log in, then come back */}
+        <Route path="/portfolio" element={<RequireAuth><Portfolio /></RequireAuth>} />
+        <Route path="/activity" element={<RequireAuth><Activity /></RequireAuth>} />
+        <Route path="/wallet" element={<RequireAuth><Wallet /></RequireAuth>} />
+        <Route path="/withdrawal" element={<RequireAuth><Withdrawal /></RequireAuth>} />
+        <Route path="/payment-details" element={<RequireAuth><PaymentDetails /></RequireAuth>} />
+        <Route path="/watchlist" element={<RequireAuth><Watchlist /></RequireAuth>} />
+        <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+        <Route path="/admin/withdrawal" element={<RequireAuth><WithdrawalAdmin /></RequireAuth>} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }
+
+const WithNavbar = () => (
+  <>
+    <Navbar />
+    <Outlet />
+  </>
+);
 
 export default App;
