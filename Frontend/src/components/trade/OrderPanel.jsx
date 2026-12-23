@@ -4,10 +4,11 @@ import { payOrder, getAllOrdersForUser } from "@/State/Order/Action";
 import { getUserWallet } from "@/State/Wallet/Action";
 import { getAssetDetails } from "@/State/Asset/Action";
 import { floorTo, fmtNum, withCommas } from "@/lib/marketData";
+import useLoginGate from "@/hooks/useLoginGate";
 
 // Place a market order with the Spring Boot backend, which fills it at the live best ask (buy) or best bid
 // (sell). A buy is entered as an order value in USD, a sell as a quantity of the coin; the percentage buttons
-// size it from the wallet balance or the holding.
+// size it from the wallet balance or the holding. Signed-out visitors see the prices and get Log In / Sign Up.
 
 const PCTS = [25, 50, 75, 100];
 
@@ -17,14 +18,15 @@ const OrderPanel = ({ coin, market, stream }) => {
   const [side, setSide] = useState("BUY");
   const [input, setInput] = useState("");
   const [result, setResult] = useState(null); // { ok, text }
+  const { signedIn, toLogin } = useLoginGate();
   const jwt = localStorage.getItem("jwt");
   const coinId = coin?.id;
 
   useEffect(() => {
-    if (!coinId) return;
+    if (!coinId || !signedIn) return;
     dispatch(getUserWallet(jwt));
     dispatch(getAssetDetails({ coinId, jwt }));
-  }, [coinId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [coinId, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => setInput(""), [side, coinId]);
 
@@ -40,8 +42,9 @@ const OrderPanel = ({ coin, market, stream }) => {
   const amount = Number(input) || 0;
   const qty = side === "BUY" ? (price ? floorTo(amount / price, vd) : 0) : floorTo(amount, vd);
   const value = side === "BUY" ? amount : qty * price;
-  const error =
-    side === "BUY"
+  const error = !signedIn
+    ? null
+    : side === "BUY"
       ? amount > balance
         ? "Insufficient balance"
         : null
@@ -101,7 +104,9 @@ const OrderPanel = ({ coin, market, stream }) => {
 
       <div className="flex justify-between text-[#71757a]">
         <span>Available</span>
-        <span className="text-[#eaecef]">{buy ? `${fmtNum(balance, 2)} USD` : `${fmtNum(holding, vd)} ${base}`}</span>
+        <span className="text-[#eaecef]">
+          {!signedIn ? "--" : buy ? `${fmtNum(balance, 2)} USD` : `${fmtNum(holding, vd)} ${base}`}
+        </span>
       </div>
 
       <label className="flex items-center rounded-md bg-[#1e2027] border border-transparent focus-within:border-[#f7a600] px-3 h-10">
@@ -123,8 +128,9 @@ const OrderPanel = ({ coin, market, stream }) => {
           <button
             key={p}
             type="button"
+            disabled={!signedIn}
             onClick={() => fill(p)}
-            className="h-6 rounded bg-[#1e2027] text-[#adb1b8] hover:text-[#eaecef]"
+            className="h-6 rounded bg-[#1e2027] text-[#adb1b8] hover:text-[#eaecef] disabled:opacity-40 disabled:hover:text-[#adb1b8]"
           >
             {p}%
           </button>
@@ -142,14 +148,33 @@ const OrderPanel = ({ coin, market, stream }) => {
         </div>
       </div>
 
-      <button
-        type="button"
-        disabled={!canSubmit}
-        onClick={submit}
-        className={`h-10 rounded-md text-[14px] font-semibold text-white disabled:opacity-40 ${buy ? "bg-[#20b26c]" : "bg-[#ef454a]"}`}
-      >
-        {order.loading ? "Placing…" : `${buy ? "Buy" : "Sell"} ${base}`}
-      </button>
+      {!signedIn ? (
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => toLogin("/signin")}
+            className="h-10 rounded-md bg-[#f7a600] text-[14px] font-semibold text-[#101014] hover:bg-[#ffb11a]"
+          >
+            Log In
+          </button>
+          <button
+            type="button"
+            onClick={() => toLogin("/signup")}
+            className="h-10 rounded-md border border-[#2a2d35] text-[14px] font-semibold text-[#eaecef] hover:border-[#f7a600] hover:text-[#f7a600]"
+          >
+            Sign Up
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={!canSubmit}
+          onClick={submit}
+          className={`h-10 rounded-md text-[14px] font-semibold text-white disabled:opacity-40 ${buy ? "bg-[#20b26c]" : "bg-[#ef454a]"}`}
+        >
+          {order.loading ? "Placing…" : `${buy ? "Buy" : "Sell"} ${base}`}
+        </button>
+      )}
       {(error || result) && (
         <p className={error || !result.ok ? "text-[#ef454a]" : "text-[#20b26c]"}>{error || result.text}</p>
       )}

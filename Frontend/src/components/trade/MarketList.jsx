@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { MagnifyingGlassIcon, StarFilledIcon, StarIcon } from "@radix-ui/react-icons";
 import { getCoinList } from "@/State/Coin/Action";
 import { addItemToWatchlist } from "@/State/Watchlist/Action";
+import useLoginGate from "@/hooks/useLoginGate";
 import { fmtUsd } from "@/lib/marketData";
 
 // The trade screen's coin list, as exchanges show it beside the chart: search, favourites (the watchlist) or
@@ -14,11 +15,15 @@ const SORTS = [
   ["price_change_percentage_24h", "24H%"],
 ];
 
+const NONE = [];
+
 const MarketList = ({ currentId, onPicked, className = "", style, autoFocus = false }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const coins = useSelector((s) => s.coin.coinList);
-  const watched = useSelector((s) => s.watchlist.items);
+  const { signedIn, toLogin } = useLoginGate();
+  const watchlist = useSelector((s) => s.watchlist.items);
+  const watched = signedIn ? watchlist : NONE; // favourites are an account's
   const [tab, setTab] = useState("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState({ key: null, dir: -1 });
@@ -99,7 +104,11 @@ const MarketList = ({ currentId, onPicked, className = "", style, autoFocus = fa
       <div className="flex-1 min-h-0 overflow-y-auto">
         {rows.length === 0 && (
           <p className="px-3 py-8 text-center text-[#71757a]">
-            {tab === "fav" && !query ? "Star a coin to add it here" : coins.length === 0 ? "Loading…" : "No coins match"}
+            {tab === "fav" && !query
+              ? signedIn
+                ? "Star a coin to add it here"
+                : "Log in to see your favorites"
+              : coins.length === 0 ? "Loading…" : "No coins match"}
           </p>
         )}
         {rows.map((c) => {
@@ -122,6 +131,7 @@ const MarketList = ({ currentId, onPicked, className = "", style, autoFocus = fa
                   aria-label={fav ? `Remove ${c.symbol} from favorites` : `Add ${c.symbol} to favorites`}
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (!signedIn) return toLogin();
                     dispatch(addItemToWatchlist({ coinId: c.id, jwt: localStorage.getItem("jwt") }));
                   }}
                   className={fav ? "text-[#f7a600]" : "text-[#5e6673] hover:text-[#adb1b8]"}

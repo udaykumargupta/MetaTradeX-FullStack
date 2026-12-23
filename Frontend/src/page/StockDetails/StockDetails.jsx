@@ -12,6 +12,7 @@ import { baseOf, findMarket } from "@/lib/chartMarket";
 import { fetchCoinDetails } from "@/State/Coin/Action";
 import { addItemToWatchlist, getUserWatchlist } from "@/State/Watchlist/Action";
 import { existInWatchlist } from "@/utils/existInWatchlist";
+import useLoginGate from "@/hooks/useLoginGate";
 
 // The coin's trade screen: the market header, the chart, the live order book and trades (from the MarketData
 // service), the order form and, below, the user's orders in the coin. A coin with no exchange market keeps
@@ -28,6 +29,7 @@ const StockDetails = () => {
   const { coin, watchlist } = useSelector((store) => store);
   const dispatch = useDispatch();
   const { id } = useParams();
+  const { signedIn, gate } = useLoginGate();
   const details = coin.coinDetails?.id === id ? coin.coinDetails : null; // the details are this coin's
   const symbol = details?.symbol || null;
   const base = baseOf(symbol);
@@ -40,8 +42,11 @@ const StockDetails = () => {
 
   useEffect(() => {
     dispatch(fetchCoinDetails({ coinId: id, jwt: localStorage.getItem("jwt") }));
-    dispatch(getUserWatchlist(localStorage.getItem("jwt")));
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (signedIn) dispatch(getUserWatchlist(localStorage.getItem("jwt")));
+  }, [signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!base) return undefined;
@@ -55,8 +60,9 @@ const StockDetails = () => {
     };
   }, [base]);
 
-  const toggleWatch = () =>
-    dispatch(addItemToWatchlist({ coinId: details?.id, jwt: localStorage.getItem("jwt") }));
+  const toggleWatch = gate(() =>
+    dispatch(addItemToWatchlist({ coinId: details?.id, jwt: localStorage.getItem("jwt") }))
+  );
 
   const hasBook = m !== null;
   return (
@@ -65,7 +71,7 @@ const StockDetails = () => {
         coin={details}
         market={m}
         stream={stream}
-        watched={details ? existInWatchlist(watchlist.items, details) : false}
+        watched={signedIn && details ? existInWatchlist(watchlist.items, details) : false}
         onToggleWatch={toggleWatch}
       />
 

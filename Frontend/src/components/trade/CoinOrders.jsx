@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllOrdersForUser } from "@/State/Order/Action";
 import { fmtNum } from "@/lib/marketData";
+import useLoginGate from "@/hooks/useLoginGate";
 
-// Below the chart: the user's holding of the coin and their orders in it.
+// Below the chart: the user's holding of the coin and their orders in it (signed out: a prompt to log in).
 
 const TABS = [
   ["orders", "Order History"],
@@ -14,11 +15,12 @@ const CoinOrders = ({ coin, vd = 6 }) => {
   const dispatch = useDispatch();
   const { order, asset } = useSelector((s) => s);
   const [tab, setTab] = useState("orders");
+  const { signedIn, toLogin } = useLoginGate();
   const coinId = coin?.id;
 
   useEffect(() => {
-    dispatch(getAllOrdersForUser({ jwt: localStorage.getItem("jwt") }));
-  }, [dispatch]);
+    if (signedIn) dispatch(getAllOrdersForUser({ jwt: localStorage.getItem("jwt") }));
+  }, [dispatch, signedIn]);
 
   const orders = (order.orders || [])
     .filter((o) => coinId && o.orderItem?.coin?.id === coinId)
@@ -41,12 +43,23 @@ const CoinOrders = ({ coin, vd = 6 }) => {
             }`}
           >
             {label}
-            {id === "orders" && orders.length > 0 ? ` (${orders.length})` : ""}
+            {signedIn && id === "orders" && orders.length > 0 ? ` (${orders.length})` : ""}
           </button>
         ))}
       </div>
 
-      {tab === "orders" ? (
+      {!signedIn ? (
+        <p className="px-4 py-10 text-center text-[13px] text-[#71757a]">
+          <button type="button" onClick={() => toLogin("/signin")} className="text-[#f7a600] hover:underline">
+            Log in
+          </button>{" "}
+          or{" "}
+          <button type="button" onClick={() => toLogin("/signup")} className="text-[#f7a600] hover:underline">
+            sign up
+          </button>{" "}
+          to see your {tab === "orders" ? "orders" : "holding"}
+        </p>
+      ) : tab === "orders" ? (
         <div className="max-h-72 overflow-y-auto">
           <div className="grid grid-cols-6 px-4 h-8 items-center text-[#71757a] sticky top-0 bg-[#101014]">
             <span>Time</span>
