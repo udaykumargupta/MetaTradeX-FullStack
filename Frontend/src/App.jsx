@@ -25,9 +25,11 @@ function App() {
   const { auth } = useSelector(store => store);
   const dispatch = useDispatch();
 
+  // Signed in = a token that the server accepts; without one the visitor browses signed out.
   useEffect(() => {
-    dispatch(getUser(auth.jwt || localStorage.getItem("jwt")));
-  }, [auth.jwt]);
+    const jwt = auth.jwt || localStorage.getItem("jwt");
+    if (jwt) dispatch(getUser(jwt));
+  }, [auth.jwt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>

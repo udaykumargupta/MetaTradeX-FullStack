@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { login } from "@/State/Auth/Action";
 import { AuthInput, FormNote, SubmitButton } from "./AuthField";
 
 const SigninForm = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { loading, error } = useSelector((s) => s.auth);
   const [tried, setTried] = useState(false); // show a failure only for this form's own attempt
   const {
@@ -18,7 +19,7 @@ const SigninForm = () => {
 
   const onSubmit = (data) => {
     setTried(true);
-    dispatch(login({ data, navigate }));
+    dispatch(login({ data, navigate, next: state?.from }));
   };
 
   return (
@@ -48,7 +49,7 @@ const SigninForm = () => {
       <SubmitButton loading={loading && tried}>Log in</SubmitButton>
       <p className="text-center text-[13px] text-[#71757a]">
         New to MetaTradeX?{" "}
-        <button type="button" onClick={() => navigate("/signup")} className="text-[#f7a600] hover:underline">
+        <button type="button" onClick={() => navigate("/signup", { state, replace: true })} className="text-[#f7a600] hover:underline">
           Create an account
         </button>
       </p>

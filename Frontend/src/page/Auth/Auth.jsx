@@ -3,11 +3,12 @@ import AuthShell from "./AuthShell";
 import SigninForm from "./SigninForm";
 import SignupForm from "./SignupForm";
 
-// Log in / Sign up, switched by tabs (and the URL: /signup shows Sign up, anything else Log in).
+// Log in / Sign up, switched by tabs (and the URL: /signup shows Sign up, anything else Log in). Switching keeps
+// the page that asked for the log-in (location.state.from), so either form returns there.
 
 const Auth = () => {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const signup = pathname === "/signup";
 
   return (
@@ -22,7 +23,7 @@ const Auth = () => {
             type="button"
             role="tab"
             aria-selected={active}
-            onClick={() => navigate(to)}
+            onClick={() => navigate(to, { state, replace: true })}
             className={`h-11 text-[18px] font-semibold border-b-2 -mb-px ${
               active ? "text-[#eaecef] border-[#f7a600]" : "text-[#71757a] border-transparent hover:text-[#eaecef]"
             }`}

@@ -19,7 +19,8 @@ import {
   VERIFY_OTP_SUCCESS,
 } from "./ActionTypes";
 
-export const register = (userData) => async (dispatch) => {
+// navigate/next (optional): where to go once signed up or logged in, e.g. back to the page that asked for it.
+export const register = (userData, { navigate, next = "/" } = {}) => async (dispatch) => {
   dispatch({ type: REGISTER_REQUEST });
 
   const baseUrl = import.meta.env.VITE_API_URL;
@@ -30,10 +31,11 @@ export const register = (userData) => async (dispatch) => {
     const user = response.data;
     console.log(user);
 
-    dispatch({ type: REGISTER_SUCCESS, payload: user.jwt });
     localStorage.setItem("jwt", user.jwt);
+    dispatch({ type: REGISTER_SUCCESS, payload: user.jwt });
+    navigate?.(next, { replace: true });
   } catch (error) {
-    dispatch({ type: REGISTER_FAILURE, payload: error.message });
+    dispatch({ type: REGISTER_FAILURE, payload: error.response?.data?.message || error.message });
     console.log(error);
   }
 };
@@ -53,12 +55,12 @@ export const login = (userData) => async (dispatch) => {
       dispatch({ type: LOGIN_SUCCESS_2FA, payload: user.session });
       // Store the session ID in sessionStorage
       sessionStorage.setItem("sessionId", user.session);
-      userData.navigate("/two-factor-auth");
+      userData.navigate("/two-factor-auth", { state: { from: userData.next } });
     } else {
       // If 2FA is disabled, proceed with normal login
-      dispatch({ type: LOGIN_SUCCESS, payload: user.jwt });
       localStorage.setItem("jwt", user.jwt);
-      userData.navigate("/");
+      dispatch({ type: LOGIN_SUCCESS, payload: user.jwt });
+      userData.navigate(userData.next || "/", { replace: true });
     }
   } catch (error) {
     dispatch({ type: LOGIN_FAILURE, payload: error.message });
@@ -82,6 +84,9 @@ export const getUser = (jwt) => async (dispatch) => {
 
     dispatch({ type: GET_USER_SUCCESS, payload: user });
   } catch (error) {
+    // The server answered but refused the token (expired, or signed with an old key): forget it, so the
+    // visitor is simply signed out. A network failure keeps it for the next try.
+    if (error.response) localStorage.removeItem("jwt");
     dispatch({ type: GET_USER_FAILURE, payload: error.message });
     console.log(error);
   }
@@ -109,7 +114,7 @@ export const verifyOtp = (userData) => async (dispatch) => {
     dispatch({ type: VERIFY_OTP_SUCCESS, payload: user });
     localStorage.setItem("jwt", user.jwt);
     sessionStorage.removeItem("sessionId");
-    userData.navigate("/");
+    userData.navigate(userData.next || "/", { replace: true });
   } catch (error) {
     dispatch({
       type: VERIFY_OTP_FAILURE,

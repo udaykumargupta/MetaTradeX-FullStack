@@ -41,7 +41,7 @@ const authReducer = (state = initialState, action) => {
         ...state,
         loading: false,
         error: null,
-        jwt: action.payload.jwt,
+        jwt: action.payload, // the token itself
         otpEnabled: false,
       };
 
@@ -50,7 +50,7 @@ const authReducer = (state = initialState, action) => {
         ...state,
         loading: false,
         error: null,
-        jwt: action.payload.jwt,
+        jwt: action.payload, // the token itself
         isAuthenticated: true,
         // otpEnabled should be set based on user data if available
         // but for a successful non-2FA login, it should be false

@@ -60,9 +60,7 @@ export const fetchMarketChart =
 
     try {
       const response = await api.get(`/coins/${coinId}/chart?days=${days}`, {
-        headers: {
-          Authorization: `Bearer ${jwt}`,
-        },
+        headers: jwt ? { Authorization: `Bearer ${jwt}` } : {},
       });
 
       dispatch({ type: FETCH_MARKET_CHART_SUCCESS, payload: response.data });
@@ -94,9 +92,7 @@ export const fetchMarketChart =
 
     try {
       const response = await api.get(`/coins/details/${coinId}`, {
-        headers: {
-          Authorization: `Bearer ${jwt}`
-        }
+        headers: jwt ? { Authorization: `Bearer ${jwt}` } : {},
       });
 
       dispatch({ type: FETCH_COIN_DETAILS_SUCCESS, payload: response.data });

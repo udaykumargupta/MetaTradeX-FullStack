@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { register as signup } from "@/State/Auth/Action";
-import { AuthInput, SubmitButton } from "./AuthField";
+import { AuthInput, FormNote, SubmitButton } from "./AuthField";
 
 const SignupForm = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading } = useSelector((s) => s.auth);
+  const { state } = useLocation();
+  const { loading, error } = useSelector((s) => s.auth);
+  const [tried, setTried] = useState(false); // show a failure only for this form's own attempt
   const {
     register,
     handleSubmit,
@@ -15,8 +18,8 @@ const SignupForm = () => {
   } = useForm({ defaultValues: { fullName: "", email: "", password: "" } });
 
   const onSubmit = (data) => {
-    dispatch(signup(data));
-    navigate("/");
+    setTried(true);
+    dispatch(signup(data, { navigate, next: state?.from || "/" })); // leaves this page only once it worked
   };
 
   return (
@@ -50,10 +53,13 @@ const SignupForm = () => {
           minLength: { value: 6, message: "Use at least 6 characters" },
         })}
       />
-      <SubmitButton loading={loading}>Create account</SubmitButton>
+      <FormNote error>
+        {tried && !loading && error ? "Couldn't create the account. This email may already be registered." : null}
+      </FormNote>
+      <SubmitButton loading={loading && tried}>Create account</SubmitButton>
       <p className="text-center text-[13px] text-[#71757a]">
         Already have an account?{" "}
-        <button type="button" onClick={() => navigate("/signin")} className="text-[#f7a600] hover:underline">
+        <button type="button" onClick={() => navigate("/signin", { state, replace: true })} className="text-[#f7a600] hover:underline">
           Log in
         </button>
       </p>

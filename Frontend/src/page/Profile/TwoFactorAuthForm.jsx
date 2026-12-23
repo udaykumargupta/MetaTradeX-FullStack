@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { verifyOtp } from "@/State/Auth/Action";
 import AuthShell from "@/page/Auth/AuthShell";
 import { AuthInput, FormNote, SubmitButton } from "@/page/Auth/AuthField";
@@ -12,6 +12,7 @@ const TwoFactorAuthForm = () => {
   const { sessionId, loading, error } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const next = useLocation().state?.from; // the page that asked for the log-in
   const [tried, setTried] = useState(false); // a failure shows only for this form's own attempt
   const {
     register,
@@ -21,7 +22,7 @@ const TwoFactorAuthForm = () => {
 
   const onSubmit = ({ otp }) => {
     setTried(true);
-    dispatch(verifyOtp({ otp, id: sessionId, navigate }));
+    dispatch(verifyOtp({ otp, id: sessionId, navigate, next }));
   };
 
   return (
