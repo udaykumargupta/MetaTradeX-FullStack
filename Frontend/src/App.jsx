@@ -19,6 +19,7 @@ import ForgotPasswordForm from "./page/Auth/ForgotPasswordForm";
 import ResetPasswordForm from "./page/Auth/ResetPasswordForm";
 import TwoFactorAuthForm from "./page/Profile/TwoFactorAuthForm";
 import WithdrawalAdmin from "./page/Admin/WithdrawalAdmin";
+import TestnetConnect from "./page/Testnet/TestnetConnect";
 import { GuestOnly, RequireAuth } from "./components/RequireAuth";
 
 
@@ -56,6 +57,7 @@ function App() {
         <Route path="/watchlist" element={<RequireAuth><Watchlist /></RequireAuth>} />
         <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
         <Route path="/admin/withdrawal" element={<RequireAuth><WithdrawalAdmin /></RequireAuth>} />
+        <Route path="/testnet" element={<RequireAuth><TestnetConnect /></RequireAuth>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

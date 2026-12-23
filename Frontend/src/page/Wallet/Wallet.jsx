@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CheckIcon, CopyIcon, ReloadIcon } from "@radix-ui/react-icons";
-import { ArrowDownLeft, ArrowUpRight, Landmark, Repeat, ShoppingCart } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, FlaskConical, Landmark, Repeat, ShoppingCart } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import TopupForm from "./TopupForm";
 import WithdrawalForm from "./WithdrawalForm";
@@ -134,6 +134,9 @@ export const Wallet = () => {
           </button>
           <button type="button" onClick={() => navigate("/portfolio")} className="flex items-center gap-2 text-[#adb1b8] hover:text-[#dc2626]">
             <ShoppingCart size={15} /> Portfolio
+          </button>
+          <button type="button" onClick={() => navigate("/testnet")} className="flex items-center gap-2 text-[#adb1b8] hover:text-[#dc2626]">
+            <FlaskConical size={15} /> Bybit testnet
           </button>
         </div>
       </section>
