@@ -3,15 +3,17 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAllOrdersForUser } from "@/State/Order/Action";
 import { fmtNum } from "@/lib/marketData";
 import useLoginGate from "@/hooks/useLoginGate";
+import TestnetOrders from "./TestnetOrders";
 
-// Below the chart: the user's holding of the coin and their orders in it (signed out: a prompt to log in).
+// Below the chart: the user's holding of the coin and their orders in it (signed out: a prompt to log in). In
+// testnet mode (a testnet market given) the testnet position and orders instead, see TestnetOrders.
 
 const TABS = [
   ["orders", "Order History"],
   ["holding", "Holding"],
 ];
 
-const CoinOrders = ({ coin, vd = 6 }) => {
+const CoinOrders = ({ coin, vd = 6, market, placed }) => {
   const dispatch = useDispatch();
   const { order, asset } = useSelector((s) => s);
   const [tab, setTab] = useState("orders");
@@ -26,6 +28,7 @@ const CoinOrders = ({ coin, vd = 6 }) => {
     .filter((o) => coinId && o.orderItem?.coin?.id === coinId)
     .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
   const held = coinId && asset.assetDetails?.coin?.id === coinId ? asset.assetDetails : null;
+  if (signedIn && market) return <TestnetOrders market={market} placed={placed} />;
   const symbol = coin?.symbol?.toUpperCase() || "";
 
   return (
