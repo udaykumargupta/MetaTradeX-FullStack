@@ -1,6 +1,7 @@
 // The exchange market a coin's live chart and price use: its USDT perpetual, else its USDT spot market
-// (public market data, no key). Looked up once per coin and shared by CoinChart and useLivePrice. net "testnet"
-// looks it up on the exchange's test network instead (what the trade screen's testnet account trades on).
+// (public market data, no key), or the one kind asked for ("linear" or "spot", for the trade screen's Spot /
+// Futures switch). Looked up once per coin and shared by CoinChart and useLivePrice. net "testnet" looks it up
+// on the exchange's test network instead (what the trade screen's testnet account trades on).
 
 const API = {
   live: "https://api.bybit.com/v5/market/instruments-info",
@@ -10,7 +11,7 @@ export const STREAMS = {
   linear: "wss://stream.bybit.com/v5/public/linear",
   spot: "wss://stream.bybit.com/v5/public/spot",
 };
-const markets = new Map(); // "net:BASE" → Promise<market | null>
+const markets = new Map(); // "net:kind:BASE" → Promise<market | null>
 
 // Decimals of a step such as "0.10" or "0.001" (1 → 0).
 export const decimalsOf = (step) => {
@@ -30,25 +31,32 @@ async function instrument(category, symbol, net) {
   return it && it.status === "Trading" ? it : null;
 }
 
-// { symbol, category, base, quote, tick, pd, vd, net } of the coin's market, or null when it has none.
-export function findMarket(base, net = "live") {
-  const key = `${net}:${base}`;
+const linearMarket = (it, symbol, base, net) => ({
+  symbol, category: "linear", base, quote: "USDT", tick: it.priceFilter.tickSize, net,
+  pd: Number(it.priceScale) || decimalsOf(it.priceFilter.tickSize), vd: decimalsOf(it.lotSizeFilter.qtyStep),
+  minQty: it.lotSizeFilter.minOrderQty, qtyStep: it.lotSizeFilter.qtyStep,
+});
+
+const spotMarket = (it, symbol, base, net) => ({
+  symbol, category: "spot", base, quote: "USDT", tick: it.priceFilter.tickSize, net,
+  pd: decimalsOf(it.priceFilter.tickSize), vd: decimalsOf(it.lotSizeFilter.basePrecision),
+  minQty: it.lotSizeFilter.minOrderQty, qtyStep: it.lotSizeFilter.basePrecision,
+});
+
+// { symbol, category, base, quote, tick, pd, vd, minQty, qtyStep, net } of the coin's market, or null when it has
+// none. kind "auto" (the perpetual, else spot), "linear" or "spot".
+export function findMarket(base, net = "live", kind = "auto") {
+  const key = `${net}:${kind}:${base}`;
   if (!markets.has(key)) {
     const symbol = `${base}USDT`;
     const p = (async () => {
-      const lin = await instrument("linear", symbol, net);
-      if (lin) {
-        return { symbol, category: "linear", base, quote: "USDT", tick: lin.priceFilter.tickSize, net,
-          pd: Number(lin.priceScale) || decimalsOf(lin.priceFilter.tickSize), vd: decimalsOf(lin.lotSizeFilter.qtyStep),
-          minQty: lin.lotSizeFilter.minOrderQty, qtyStep: lin.lotSizeFilter.qtyStep };
+      if (kind !== "spot") {
+        const lin = await instrument("linear", symbol, net);
+        if (lin) return linearMarket(lin, symbol, base, net);
+        if (kind === "linear") return null;
       }
       const spot = await instrument("spot", symbol, net);
-      if (spot) {
-        return { symbol, category: "spot", base, quote: "USDT", tick: spot.priceFilter.tickSize, net,
-          pd: decimalsOf(spot.priceFilter.tickSize), vd: decimalsOf(spot.lotSizeFilter.basePrecision),
-          minQty: spot.lotSizeFilter.minOrderQty, qtyStep: spot.lotSizeFilter.basePrecision };
-      }
-      return null;
+      return spot ? spotMarket(spot, symbol, base, net) : null;
     })();
     p.catch(() => markets.delete(key)); // a network error is retried on the next look-up
     markets.set(key, p);

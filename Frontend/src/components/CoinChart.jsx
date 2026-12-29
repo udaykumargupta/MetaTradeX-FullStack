@@ -9,6 +9,8 @@ import { baseOf, findMarket } from "@/lib/chartMarket";
 //   Depth     — the order book's depth chart (depth.html)
 // A coin with no USDT market there keeps the CoinGecko chart (StockChart). Without a symbol yet (the coin's
 // details still loading) the frame waits empty. net "testnet" charts the exchange's test network (testnet prices).
+// kind picks the market: "auto" (the perpetual, else spot), "linear" or "spot"; null waits (the trade screen
+// passes it once it knows which markets the coin has).
 
 const VIEWS = [
   ["standard", "Standard"],
@@ -34,25 +36,26 @@ const savedView = () => {
   return VIEWS.some(([id]) => id === v) ? v : "tradeview";
 };
 
-const CoinChart = ({ coinId, symbol, height = 560, net = "live" }) => {
+const CoinChart = ({ coinId, symbol, height = 560, net = "live", kind = "auto" }) => {
   const base = baseOf(symbol);
-  const [state, setState] = useState({ base: null, market: undefined }); // undefined = looking it up
+  const [state, setState] = useState({ key: null, market: undefined }); // undefined = looking it up
+  const key = base && kind !== null ? `${net}:${kind}:${base}` : null;
   const [view, setView] = useState(savedView);
   const [opened, setOpened] = useState(() => new Set([savedView()])); // views loaded so far (kept for instant switching)
 
   useEffect(() => {
-    if (!base) return undefined;
+    if (!key) return undefined;
     let live = true;
-    setState({ base, market: undefined });
+    setState({ key, market: undefined });
     setOpened(new Set([view]));
-    findMarket(base, net)
-      .then((market) => live && setState({ base, market }))
-      .catch(() => live && setState({ base, market: null }));
+    findMarket(base, net, kind)
+      .then((market) => live && setState({ key, market }))
+      .catch(() => live && setState({ key, market: null }));
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new coin starts with only the chosen view loaded
-  }, [base, net]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new market starts with only the chosen view loaded
+  }, [key]);
 
   const choose = (id) => {
     setView(id);
@@ -60,9 +63,9 @@ const CoinChart = ({ coinId, symbol, height = 560, net = "live" }) => {
     localStorage.setItem(VIEW_KEY, id);
   };
 
-  if (base && state.base === base && state.market === null) return <StockChart coinId={coinId} />;
+  if (key && state.key === key && state.market === null) return <StockChart coinId={coinId} />;
 
-  const m = base && state.base === base ? state.market : undefined;
+  const m = key && state.key === key ? state.market : undefined;
   return (
     <div className="rounded-lg border border-gray-800 bg-[#101014] overflow-hidden">
       <div className="flex items-center justify-between px-4 h-10 border-b border-gray-800">
