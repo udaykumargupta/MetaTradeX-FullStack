@@ -8,7 +8,7 @@ import RecentTrades from "@/components/trade/RecentTrades";
 import OrderPanel from "@/components/trade/OrderPanel";
 import CoinOrders from "@/components/trade/CoinOrders";
 import useMarketStream from "@/hooks/useMarketStream";
-import { baseOf, findMarket } from "@/lib/chartMarket";
+import { baseOf, findMarket, saveKind, savedKind } from "@/lib/chartMarket";
 import { fetchCoinDetails } from "@/State/Coin/Action";
 import { addItemToWatchlist, getUserWatchlist } from "@/State/Watchlist/Action";
 import { existInWatchlist } from "@/utils/existInWatchlist";
@@ -27,8 +27,6 @@ const PANELS = [
   ["book", "Order Book"],
   ["trades", "Recent Trades"],
 ];
-const KIND_KEY = "mtx-market-kind";
-const savedKind = () => (localStorage.getItem(KIND_KEY) === "spot" ? "spot" : "linear");
 const other = (kind) => (kind === "spot" ? "linear" : "spot");
 const settled = (p) => p.catch(() => null);
 
@@ -78,7 +76,7 @@ const StockDetails = () => {
     setAccount(a);
   };
   const chooseKind = (k) => {
-    localStorage.setItem(KIND_KEY, k);
+    saveKind(k);
     setKind(k);
   };
 

@@ -64,6 +64,11 @@ export function findMarket(base, net = "live", kind = "auto") {
   return markets.get(key);
 }
 
+// The trade screen's market kind: "linear" (futures, the default) or "spot", kept between visits.
+const KIND_KEY = "mtx-market-kind";
+export const savedKind = () => (localStorage.getItem(KIND_KEY) === "spot" ? "spot" : "linear");
+export const saveKind = (kind) => localStorage.setItem(KIND_KEY, kind === "spot" ? "spot" : "linear");
+
 // A price with the market's decimals and thousands separators: 45,386.40
 export const formatPrice = (price, pd) =>
   Number(price).toLocaleString("en-US", { minimumFractionDigits: pd, maximumFractionDigits: pd });
