@@ -14,4 +14,8 @@ public interface DemoAccountRepository extends JpaRepository<DemoAccount, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from DemoAccount a where a.user.id = :userId")
     Optional<DemoAccount> lockByUserId(@Param("userId") Long userId);
+
+    /** Whether the user has an account yet (no lock). */
+    @Query("select count(a) > 0 from DemoAccount a where a.user.id = :userId")
+    boolean existsByUserId(@Param("userId") Long userId);
 }

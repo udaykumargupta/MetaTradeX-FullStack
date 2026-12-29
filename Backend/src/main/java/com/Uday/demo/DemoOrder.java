@@ -7,9 +7,13 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** A demo market order as it was filled (or rejected), or a liquidation. */
+/**
+ * A demo order: a market order as it was filled (or rejected), a limit order (resting while New, then Filled or
+ * Cancelled), a position's take profit / stop loss close, or a liquidation. The columns added with limit orders
+ * are nullable (old rows have none): null means none / false.
+ */
 @Entity
-@Table(name = "demo_order", indexes = @Index(columnList = "user_id, symbol"))
+@Table(name = "demo_order", indexes = {@Index(columnList = "user_id, symbol"), @Index(columnList = "status")})
 @Getter
 @Setter
 public class DemoOrder {
@@ -33,7 +37,7 @@ public class DemoOrder {
     @Column(nullable = false, length = 4)
     private String side;
 
-    /** Market, or Liquidation for a position closed at its liquidation price. */
+    /** Market, Limit, or Liquidation for a position closed at its liquidation price. */
     @Column(nullable = false, length = 16)
     private String orderType;
 
@@ -55,7 +59,7 @@ public class DemoOrder {
     @Column(nullable = false, precision = 30, scale = 10)
     private BigDecimal realisedPnl;
 
-    /** Filled or Rejected. */
+    /** New (a resting limit order), Filled, Cancelled or Rejected. */
     @Column(nullable = false, length = 12)
     private String status;
 
@@ -64,4 +68,34 @@ public class DemoOrder {
 
     @Column(nullable = false)
     private Instant createdAt;
+
+    /** When the status last changed (null on old rows: the creation time). */
+    private Instant updatedAt;
+
+    /** The limit price (null for market orders and liquidations). */
+    @Column(precision = 30, scale = 10)
+    private BigDecimal price;
+
+    /** GTC or PostOnly for a limit order; null otherwise. */
+    @Column(length = 8)
+    private String timeInForce;
+
+    private Boolean reduceOnly;
+
+    /** The leverage a perpetual order opens with. */
+    private Integer leverage;
+
+    /** Take profit / stop loss the order sets on the position it leaves. */
+    @Column(precision = 30, scale = 10)
+    private BigDecimal takeProfit;
+
+    @Column(precision = 30, scale = 10)
+    private BigDecimal stopLoss;
+
+    /** For a close made by a position's take profit or stop loss: TakeProfit or StopLoss, and its price. */
+    @Column(length = 12)
+    private String stopOrderType;
+
+    @Column(precision = 30, scale = 10)
+    private BigDecimal triggerPrice;
 }

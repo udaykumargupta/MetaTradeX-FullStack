@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 /**
  * An open demo position: on a perpetual (category linear) a long (side Buy) or a short (side Sell) with its
@@ -44,4 +45,20 @@ public class DemoPosition {
 
     @Column(nullable = false)
     private int leverage;
+
+    /** Take profit and stop loss trigger prices for the whole position (null: none). */
+    @Column(precision = 30, scale = 10)
+    private BigDecimal takeProfit;
+
+    @Column(precision = 30, scale = 10)
+    private BigDecimal stopLoss;
+
+    /** When the take profit / stop loss last changed: a quote read before that doesn't trigger them. */
+    private Instant tpslUpdatedAt;
+
+    /**
+     * When the side, size or average price last changed (null on old rows): a quote read before that neither
+     * liquidates the position nor fires its take profit / stop loss.
+     */
+    private Instant updatedAt;
 }
