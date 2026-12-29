@@ -22,6 +22,17 @@ Access dynamic live data for cryptocurrencies, including:
 ### Buy & Sell Crypto
 Facilitate smooth crypto transactions with a user-friendly buy and sell interface, supporting a wide array of cryptocurrencies.
 
+### Demo Trading
+Practise spot and perpetual futures trading with 10,000 play USDT at live market prices, from the same trade screen:
+- **Spot / Futures switch:** trade a coin's spot market or its USDT perpetual.
+- **Market orders at live prices:** a buy fills at the live best ask, a sell at the best bid.
+- **Long and short with leverage:** 1x to 50x, with initial margin, taker fees and an estimated liquidation price.
+- **Positions, holdings and history:** open positions with live P&L and a one-click market close, spot holdings with
+  average cost, and the order history with fees and realised P&L.
+- **Reset:** back to 10,000 USDT at any time.
+
+Orders are filled by the MetaTradeX backend and are never sent to an exchange.
+
 ### Portfolio Management
 Equip your users with robust portfolio management tools to monitor investments and track performance.
 
