@@ -1,0 +1,47 @@
+package com.Uday.demo;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+/**
+ * An open demo position: on a perpetual (category linear) a long (side Buy) or a short (side Sell) with its
+ * leverage; on a spot market (category spot) the coins held (always side Buy, leverage 1).
+ */
+@Entity
+@Table(name = "demo_position", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "category", "symbol"}))
+@Getter
+@Setter
+public class DemoPosition {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
+
+    @Column(nullable = false, length = 8)
+    private String category;
+
+    @Column(nullable = false, length = 32)
+    private String symbol;
+
+    /** The coin traded (BTC for BTCUSDT): the balance lists spot holdings by it. */
+    @Column(nullable = false, length = 24)
+    private String base;
+
+    @Column(nullable = false, length = 4)
+    private String side;
+
+    @Column(nullable = false, precision = 30, scale = 10)
+    private BigDecimal size;
+
+    @Column(nullable = false, precision = 30, scale = 10)
+    private BigDecimal avgPrice;
+
+    @Column(nullable = false)
+    private int leverage;
+}
