@@ -34,9 +34,5 @@ public interface DemoOrderRepository extends JpaRepository<DemoOrder, Long> {
             + " where o.userId = :userId and o.status = 'New'")
     List<DemoMarketRef> findOpenMarketsOf(@Param("userId") Long userId);
 
-    List<DemoOrder> findByUserIdAndCategoryAndSymbolOrderByIdDesc(Long userId, String category, String symbol, Pageable page);
-
-    List<DemoOrder> findByUserIdAndCategoryOrderByIdDesc(Long userId, String category, Pageable page);
-
     void deleteByUserId(Long userId);
 }
