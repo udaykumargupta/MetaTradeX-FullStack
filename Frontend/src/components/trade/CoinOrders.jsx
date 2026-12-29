@@ -3,17 +3,18 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAllOrdersForUser } from "@/State/Order/Action";
 import { fmtNum } from "@/lib/marketData";
 import useLoginGate from "@/hooks/useLoginGate";
-import TestnetOrders from "./TestnetOrders";
+import ExchangeOrders from "./ExchangeOrders";
 
-// Below the chart: the user's holding of the coin and their orders in it (signed out: a prompt to log in). In
-// testnet mode (a testnet market given) the testnet position and orders instead, see TestnetOrders.
+// Below the chart: the user's holding of the coin and their orders in it (signed out: a prompt to log in). With
+// an exchange-style account (api: demo trading) and the coin's market, that account's position and orders
+// instead, see ExchangeOrders.
 
 const TABS = [
   ["orders", "Order History"],
   ["holding", "Holding"],
 ];
 
-const CoinOrders = ({ coin, vd = 6, market, placed }) => {
+const CoinOrders = ({ coin, vd = 6, api, market, stream, placed, onPlaced }) => {
   const dispatch = useDispatch();
   const { order, asset } = useSelector((s) => s);
   const [tab, setTab] = useState("orders");
@@ -28,7 +29,12 @@ const CoinOrders = ({ coin, vd = 6, market, placed }) => {
     .filter((o) => coinId && o.orderItem?.coin?.id === coinId)
     .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
   const held = coinId && asset.assetDetails?.coin?.id === coinId ? asset.assetDetails : null;
-  if (signedIn && market) return <TestnetOrders market={market} placed={placed} />;
+  if (signedIn && api && market) {
+    return <ExchangeOrders api={api} market={market} stream={stream} placed={placed} onPlaced={onPlaced} />;
+  }
+  if (signedIn && api && market === undefined) {
+    return <div className="bg-[#101014] rounded-md h-24 grid place-items-center text-[12px] text-[#71757a]">Loading…</div>;
+  }
   const symbol = coin?.symbol?.toUpperCase() || "";
 
   return (

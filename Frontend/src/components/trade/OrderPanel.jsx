@@ -5,44 +5,40 @@ import { getUserWallet } from "@/State/Wallet/Action";
 import { getAssetDetails } from "@/State/Asset/Action";
 import { floorTo, fmtNum, withCommas } from "@/lib/marketData";
 import useLoginGate from "@/hooks/useLoginGate";
-import { useNavigate } from "react-router-dom";
-import TestnetOrderPanel from "./TestnetOrderPanel";
+import ExchangeOrderPanel from "./ExchangeOrderPanel";
+import { demoApi } from "@/lib/demo";
 
 // Place a market order with the Spring Boot backend, which fills it at the live best ask (buy) or best bid
-// (sell). A buy is entered as an order value in USD, a sell as a quantity of the coin; the percentage buttons
-// size it from the wallet balance or the holding. Signed-out visitors see the prices and get Log In / Sign Up.
-// Signed in, a switch picks the account: Paper (this wallet) or Testnet (the user's own exchange testnet account,
-// see TestnetOrderPanel; without a connected key it leads to /testnet).
+// (sell). Signed-out visitors see the prices and get Log In / Sign Up. Signed in, a switch picks the account:
+// Demo trading (play USDT, spot and perpetual futures with leverage, see ExchangeOrderPanel; nothing is sent to an
+// exchange) or Paper (this wallet: a buy is entered as an order value in USD, a sell as a quantity of the coin;
+// the percentage buttons size it from the wallet balance or the holding).
 
 const PCTS = [25, 50, 75, 100];
 
 // The account switch above the form.
-const AccountSwitch = ({ account, onAccount, testnetConnected }) => {
-  const navigate = useNavigate();
-  return (
-    <div className="flex items-center gap-1 px-4 pt-3 text-[12px]" role="radiogroup" aria-label="Trading account">
-      {[
-        ["paper", "Paper"],
-        ["testnet", "Bybit testnet"],
-      ].map(([id, label]) => (
-        <button
-          key={id}
-          type="button"
-          role="radio"
-          aria-checked={account === id}
-          onClick={() => (id === "testnet" && !testnetConnected ? navigate("/testnet") : onAccount(id))}
-          className={`h-7 px-2.5 rounded ${account === id ? "bg-[#1e2027] text-[#eaecef]" : "text-[#71757a] hover:text-[#eaecef]"}`}
-          title={id === "testnet" && !testnetConnected ? "Connect your testnet API key" : undefined}
-        >
-          {label}
-          {id === "testnet" && !testnetConnected ? " +" : ""}
-        </button>
-      ))}
-    </div>
-  );
-};
+const ACCOUNTS = [
+  ["demo", "Demo trading"],
+  ["paper", "Paper"],
+];
+const AccountSwitch = ({ account, onAccount }) => (
+  <div className="flex items-center gap-1 px-4 pt-3 text-[12px]" role="radiogroup" aria-label="Trading account">
+    {ACCOUNTS.map(([id, label]) => (
+      <button
+        key={id}
+        type="button"
+        role="radio"
+        aria-checked={account === id}
+        onClick={() => onAccount(id)}
+        className={`h-7 px-2.5 rounded ${account === id ? "bg-[#1e2027] text-[#eaecef]" : "text-[#71757a] hover:text-[#eaecef]"}`}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+);
 
-const OrderPanel = ({ coin, market, stream, account = "paper", onAccount, testnetConnected = false, onPlaced }) => {
+const OrderPanel = ({ coin, market, stream, account = "paper", onAccount, placed, onPlaced }) => {
   const dispatch = useDispatch();
   const { wallet, asset, order } = useSelector((s) => s);
   const [side, setSide] = useState("BUY");
@@ -111,14 +107,12 @@ const OrderPanel = ({ coin, market, stream, account = "paper", onAccount, testne
   }, [order.error]);
 
   const buy = side === "BUY";
-  const switcher = signedIn && onAccount && (
-    <AccountSwitch account={account} onAccount={onAccount} testnetConnected={testnetConnected} />
-  );
-  if (signedIn && account === "testnet" && testnetConnected) {
+  const switcher = signedIn && onAccount && <AccountSwitch account={account} onAccount={onAccount} />;
+  if (signedIn && account === "demo") {
     return (
       <div className="flex flex-col gap-3">
         {switcher}
-        <TestnetOrderPanel market={market} stream={stream} onPlaced={onPlaced} />
+        <ExchangeOrderPanel api={demoApi} market={market} stream={stream} placed={placed} onPlaced={onPlaced} />
       </div>
     );
   }
