@@ -1,8 +1,12 @@
 import { useNavigate } from "react-router-dom";
+import Sparkline from "@/components/Sparkline";
 import { fmtCompact, fmtUsd as usd } from "@/lib/marketData";
+import { saveKind } from "@/lib/chartMarket";
 
-// The markets table, exchange style: pair, last price, 24 h change, high, low, volume and market cap, sortable
-// by any numeric column (high, low and market cap only where the table has the room). Clicking a row shows the coin in the chart beside it; Trade opens its trade screen.
+// The markets table, exchange style: pair (with the exchange markets it has: Spot, Perp), last price, 24 h change,
+// high, low, volume, market cap and the last 7 days, sortable by any numeric column (high, low, market cap and the
+// 7-day chart only where the table has the room). Clicking a row shows the coin in the chart beside it; Trade opens
+// its trade screen (on the futures or spot market when the table is filtered to one).
 
 const COLUMNS = [
   { key: "current_price", label: "Last Price", align: "right" },
@@ -22,7 +26,11 @@ function SortMark({ active, dir }) {
   );
 }
 
-const AssetTable = ({ coins, selectedId, onSelect, sort, onSort, loading }) => {
+const Badge = ({ children }) => (
+  <span className="rounded px-1 py-px text-[10px] font-medium leading-none bg-[#1e2027] text-[#adb1b8]">{children}</span>
+);
+
+const AssetTable = ({ coins, selectedId, onSelect, sort, onSort, loading, listings, market = "all" }) => {
   const navigate = useNavigate();
   const head = "px-3 h-9 text-[12px] font-normal text-[#71757a] whitespace-nowrap";
 
@@ -40,13 +48,14 @@ const AssetTable = ({ coins, selectedId, onSelect, sort, onSort, loading }) => {
                 </button>
               </th>
             ))}
+            <th className={`${head} text-right hidden md:table-cell xl:hidden min-[1600px]:table-cell`}>Last 7 Days</th>
             <th className={`${head} text-right`}>Action</th>
           </tr>
         </thead>
         <tbody>
           {coins.length === 0 && (
             <tr>
-              <td colSpan={COLUMNS.length + 2} className="py-16 text-center text-[#71757a]">
+              <td colSpan={COLUMNS.length + 3} className="py-16 text-center text-[#71757a]">
                 {loading ? "Loading markets…" : "No coins match"}
               </td>
             </tr>
@@ -54,6 +63,9 @@ const AssetTable = ({ coins, selectedId, onSelect, sort, onSort, loading }) => {
           {coins.map((item) => {
             const pct = Number(item.price_change_percentage_24h);
             const up = pct >= 0;
+            const base = item.symbol?.toUpperCase();
+            const spot = listings?.spot.has(base);
+            const perp = listings?.linear.has(base);
             return (
               <tr
                 key={item.id}
@@ -70,7 +82,11 @@ const AssetTable = ({ coins, selectedId, onSelect, sort, onSort, loading }) => {
                         {item.symbol?.toUpperCase()}
                         <span className="text-[#71757a] font-normal">/USD</span>
                       </span>
-                      <span className="text-[11px] text-[#71757a]">{item.name}</span>
+                      <span className="flex items-center gap-1.5 text-[11px] text-[#71757a]">
+                        <span className="truncate max-w-[120px]">{item.name}</span>
+                        {spot && <Badge>Spot</Badge>}
+                        {perp && <Badge>Perp</Badge>}
+                      </span>
                     </div>
                   </div>
                 </td>
@@ -92,11 +108,15 @@ const AssetTable = ({ coins, selectedId, onSelect, sort, onSort, loading }) => {
                 <td className="px-3 text-right text-[#adb1b8] hidden lg:table-cell xl:hidden min-[1900px]:table-cell">{usd(item.low_24h)}</td>
                 <td className="px-3 text-right text-[#adb1b8]">{fmtCompact(item.total_volume)}</td>
                 <td className="px-3 text-right text-[#adb1b8] hidden lg:table-cell xl:hidden min-[1900px]:table-cell">{fmtCompact(item.market_cap)}</td>
+                <td className="px-3 hidden md:table-cell xl:hidden min-[1600px]:table-cell">
+                  <Sparkline points={item.sparkline_in_7d?.price} width={100} height={32} className="ml-auto" />
+                </td>
                 <td className="px-3 text-right">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (market !== "all") saveKind(market);
                       navigate(`/market/${item.id}`);
                     }}
                     className="h-7 px-3 rounded border border-[#dc2626] text-[12px] text-[#dc2626] hover:bg-[#dc2626] hover:text-white"
