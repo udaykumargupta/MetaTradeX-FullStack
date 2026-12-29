@@ -32,7 +32,7 @@ public class CoinServiceImp implements CoinService{
     @Override
     @Cacheable(value = "coinList", key = "#page")
     public List<Coin> getCoinList(int page) throws Exception {
-        String url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=100&page="+page;
+        String url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=100&sparkline=true&price_change_percentage=7d&page="+page;
         RestTemplate restTemplate=new RestTemplate();
 
         try{
@@ -44,6 +44,7 @@ public class CoinServiceImp implements CoinService{
             ResponseEntity<String> response=restTemplate.exchange(url, HttpMethod.GET,entity,String.class);
 
             List<Coin> coinList=objectMapper.readValue(response.getBody(),new TypeReference<List<Coin>>(){});
+            coinList.forEach(c -> c.setSparklineIn7d(thin(c.getSparklineIn7d(), 42)));
 
             return coinList;
         }
@@ -226,5 +227,19 @@ public class CoinServiceImp implements CoinService{
         catch (HttpClientErrorException | HttpServerErrorException e){
             throw new Exception(e.getMessage());
         }
+    }
+
+    /** At most max points of the sparkline, evenly spread and keeping the latest (a smaller markets list). */
+    static Coin.Sparkline thin(Coin.Sparkline sparkline, int max) {
+        if (sparkline == null || sparkline.price() == null || sparkline.price().size() <= max) {
+            return sparkline;
+        }
+        List<Double> all = sparkline.price();
+        List<Double> out = new java.util.ArrayList<>(max);
+        double step = (all.size() - 1) / (double) (max - 1);
+        for (int i = 0; i < max; i++) {
+            out.add(all.get((int) Math.round(i * step)));
+        }
+        return new Coin.Sparkline(out);
     }
 }

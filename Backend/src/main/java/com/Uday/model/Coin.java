@@ -4,7 +4,10 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 import lombok.Data;
+
+import java.util.List;
 
 @Data
 @Entity
@@ -56,6 +59,16 @@ public class Coin {
     @JsonProperty("market_cap_change_percentage_24h")
     private double marketCapChangePercentage24h;
 
+    /** The last 7 days of prices (in the markets list only), for the markets table's sparkline. Not stored. */
+    @Transient
+    @JsonProperty("sparkline_in_7d")
+    private Sparkline sparklineIn7d;
+
+    /** The price change over 7 days, in % (in the markets list only). Not stored. */
+    @Transient
+    @JsonProperty("price_change_percentage_7d_in_currency")
+    private Double priceChangePercentage7d;
+
     @JsonProperty("circulating_supply")
     private long circulatingSupply;
 
@@ -90,4 +103,8 @@ public class Coin {
     @JsonProperty("last_updated")
     private String lastUpdated;
     
+
+    /** CoinGecko's sparkline: prices, oldest first. */
+    public record Sparkline(@JsonProperty("price") List<Double> price) {
+    }
 }
