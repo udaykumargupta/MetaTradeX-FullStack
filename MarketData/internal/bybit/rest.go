@@ -206,29 +206,23 @@ type Quote struct {
 	Live     bool   `json:"live"`
 }
 
-// FetchQuote reads the top of the book and the last price over REST.
+// FetchQuote reads the top of the book and the last price over REST, in one call: the ticker carries the best
+// bid and ask as well as the last price (for a market nobody is streaming, so it answers in one round trip).
 func (c *Client) FetchQuote(ctx context.Context, inst Instrument) (Quote, error) {
-	var ob struct {
-		B  [][2]string `json:"b"`
-		A  [][2]string `json:"a"`
-		TS int64       `json:"ts"`
-	}
-	q := url.Values{"category": {inst.Category}, "symbol": {inst.Symbol}, "limit": {"1"}}
-	if err := c.get(ctx, "/v5/market/orderbook", q, &ob); err != nil {
-		return Quote{}, err
-	}
-	if len(ob.B) == 0 || len(ob.A) == 0 {
-		return Quote{}, errors.New("bybit: empty order book")
-	}
 	var tk struct {
 		List []struct {
+			Bid1Price string `json:"bid1Price"`
+			Ask1Price string `json:"ask1Price"`
 			LastPrice string `json:"lastPrice"`
 		} `json:"list"`
 	}
-	_ = c.get(ctx, "/v5/market/tickers", url.Values{"category": {inst.Category}, "symbol": {inst.Symbol}}, &tk)
-	last := ""
-	if len(tk.List) > 0 {
-		last = tk.List[0].LastPrice
+	q := url.Values{"category": {inst.Category}, "symbol": {inst.Symbol}}
+	if err := c.get(ctx, "/v5/market/tickers", q, &tk); err != nil {
+		return Quote{}, err
 	}
-	return Quote{Category: inst.Category, Symbol: inst.Symbol, Bid: ob.B[0][0], Ask: ob.A[0][0], Last: last, Time: ob.TS}, nil
+	if len(tk.List) == 0 || tk.List[0].Bid1Price == "" || tk.List[0].Ask1Price == "" {
+		return Quote{}, errors.New("bybit: empty order book")
+	}
+	t := tk.List[0]
+	return Quote{Category: inst.Category, Symbol: inst.Symbol, Bid: t.Bid1Price, Ask: t.Ask1Price, Last: t.LastPrice, Time: time.Now().UnixMilli()}, nil
 }
