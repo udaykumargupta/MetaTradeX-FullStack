@@ -3,8 +3,40 @@ import { ChevronDownIcon, StarFilledIcon, StarIcon } from "@radix-ui/react-icons
 import MarketList from "./MarketList";
 import { fmtCompact, fmtNum, lastPrice, withCommas } from "@/lib/marketData";
 
-// The trade screen's header: the market, its last price and the 24 h statistics (and, for a perpetual, mark
-// and index price, open interest and the funding rate with its countdown).
+// The trade screen's header: the market, a Spot / Futures switch (a kind the coin has no market of is greyed
+// out), its last price and the 24 h statistics (and, for a perpetual, mark and index price, open interest and the
+// funding rate with its countdown).
+
+const KINDS = [
+  ["spot", "Spot"],
+  ["linear", "Futures"],
+];
+
+function KindSwitch({ kinds, kind, onKind }) {
+  return (
+    <div className="flex shrink-0 rounded-md bg-[#1e2027] p-0.5 text-[12px]" role="radiogroup" aria-label="Market type">
+      {KINDS.map(([id, label]) => {
+        const has = Boolean(kinds?.[id]);
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={kind === id}
+            disabled={!has}
+            onClick={() => onKind(id)}
+            title={has ? undefined : `No ${label.toLowerCase()} market for this coin`}
+            className={`h-7 px-3 rounded font-medium disabled:cursor-not-allowed disabled:opacity-30 ${
+              kind === id ? "bg-[#dc2626] text-white" : "text-[#adb1b8] hover:text-[#eaecef]"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function Countdown({ to }) {
   const [now, setNow] = useState(Date.now());
@@ -27,7 +59,7 @@ function Stat({ label, children, className = "" }) {
   );
 }
 
-const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
+const TickerBar = ({ coin, market, stream, watched, onToggleWatch, kinds, onKind }) => {
   const { ticker } = stream;
   const [picker, setPicker] = useState(false);
   const pickerRef = useRef(null);
@@ -85,6 +117,8 @@ const TickerBar = ({ coin, market, stream, watched, onToggleWatch }) => {
           )}
         </div>
       </div>
+
+      {kinds && onKind && <KindSwitch kinds={kinds} kind={market?.category} onKind={onKind} />}
 
       <div className="flex items-center gap-6 min-w-0 flex-1 overflow-x-auto">
       <div className="shrink-0">
