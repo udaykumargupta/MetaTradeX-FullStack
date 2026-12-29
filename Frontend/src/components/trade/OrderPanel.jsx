@@ -8,8 +8,8 @@ import useLoginGate from "@/hooks/useLoginGate";
 import ExchangeOrderPanel from "./ExchangeOrderPanel";
 import { demoApi } from "@/lib/demo";
 
-// Place a market order with the Spring Boot backend, which fills it at the live best ask (buy) or best bid
-// (sell). Signed-out visitors see the prices and get Log In / Sign Up. Signed in, a switch picks the account:
+// Place an order with the Spring Boot backend: Paper fills a market order at the live best ask (buy) or best bid
+// (sell); demo trading also takes limit orders (picked: a price clicked in the order book, see StockDetails). Signed-out visitors see the prices and get Log In / Sign Up. Signed in, a switch picks the account:
 // Demo trading (play USDT, spot and perpetual futures with leverage, see ExchangeOrderPanel; nothing is sent to an
 // exchange) or Paper (this wallet: a buy is entered as an order value in USD, a sell as a quantity of the coin;
 // the percentage buttons size it from the wallet balance or the holding).
@@ -38,7 +38,7 @@ const AccountSwitch = ({ account, onAccount }) => (
   </div>
 );
 
-const OrderPanel = ({ coin, market, stream, account = "paper", onAccount, placed, onPlaced }) => {
+const OrderPanel = ({ coin, market, stream, account = "paper", onAccount, placed, onPlaced, picked = null, actions }) => {
   const dispatch = useDispatch();
   const { wallet, asset, order } = useSelector((s) => s);
   const [side, setSide] = useState("BUY");
@@ -112,7 +112,7 @@ const OrderPanel = ({ coin, market, stream, account = "paper", onAccount, placed
     return (
       <div className="flex flex-col gap-3">
         {switcher}
-        <ExchangeOrderPanel api={demoApi} market={market} stream={stream} placed={placed} onPlaced={onPlaced} />
+        <ExchangeOrderPanel api={demoApi} market={market} stream={stream} placed={placed} onPlaced={onPlaced} picked={picked} actions={actions} />
       </div>
     );
   }

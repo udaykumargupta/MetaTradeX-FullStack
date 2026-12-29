@@ -14,7 +14,7 @@ const TABS = [
   ["holding", "Holding"],
 ];
 
-const CoinOrders = ({ coin, vd = 6, api, market, stream, placed, onPlaced }) => {
+const CoinOrders = ({ coin, vd = 6, api, market, stream, placed, onPlaced, actions }) => {
   const dispatch = useDispatch();
   const { order, asset } = useSelector((s) => s);
   const [tab, setTab] = useState("orders");
@@ -30,7 +30,7 @@ const CoinOrders = ({ coin, vd = 6, api, market, stream, placed, onPlaced }) => 
     .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
   const held = coinId && asset.assetDetails?.coin?.id === coinId ? asset.assetDetails : null;
   if (signedIn && api && market) {
-    return <ExchangeOrders api={api} market={market} stream={stream} placed={placed} onPlaced={onPlaced} />;
+    return <ExchangeOrders api={api} market={market} stream={stream} placed={placed} onPlaced={onPlaced} actions={actions} />;
   }
   if (signedIn && api && market === undefined) {
     return <div className="bg-[#101014] rounded-md h-24 grid place-items-center text-[12px] text-[#71757a]">Loading…</div>;

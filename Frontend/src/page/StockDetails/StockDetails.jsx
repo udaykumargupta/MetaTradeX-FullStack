@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import CoinChart from "@/components/CoinChart";
@@ -49,6 +49,11 @@ const StockDetails = () => {
   const [group, setGroup] = useState(1);
   const [panel, setPanel] = useState("book");
   const stream = useMarketStream(m || null, group);
+  // a price clicked in the order book, for the order form: { key: "category:symbol", price, n } (n always grows)
+  const [picked, setPicked] = useState(null);
+  const pickCount = useRef(0);
+  // demo orders and resets sent from the form, shared with the lists below: their poll drops answers that overlap one
+  const actions = useRef({ n: 0, busy: 0 });
 
   useEffect(() => {
     dispatch(fetchCoinDetails({ coinId: id, jwt: localStorage.getItem("jwt") }));
@@ -69,7 +74,16 @@ const StockDetails = () => {
     };
   }, [base]);
 
-  useEffect(() => setGroup(1), [m?.symbol, m?.category]);
+  useEffect(() => {
+    setGroup(1);
+    setPicked(null);
+  }, [m?.symbol, m?.category]);
+
+  const pick = (price) => {
+    if (!m) return;
+    pickCount.current += 1;
+    setPicked({ key: `${m.category}:${m.symbol}`, price, n: pickCount.current });
+  };
 
   const chooseAccount = (a) => {
     saveAccount(a);
@@ -129,7 +143,7 @@ const StockDetails = () => {
               ))}
             </div>
             {panel === "book" ? (
-              <OrderBook stream={stream} group={group} onGroup={setGroup} />
+              <OrderBook stream={stream} group={group} onGroup={setGroup} onPick={demo && signedIn ? pick : undefined} />
             ) : (
               <RecentTrades stream={stream} rows={28} />
             )}
@@ -145,6 +159,8 @@ const StockDetails = () => {
             onAccount={chooseAccount}
             placed={placed}
             onPlaced={() => setPlaced((n) => n + 1)}
+            picked={picked}
+            actions={actions}
           />
         </div>
       </div>
@@ -157,6 +173,7 @@ const StockDetails = () => {
         stream={stream}
         placed={placed}
         onPlaced={() => setPlaced((n) => n + 1)}
+        actions={actions}
       />
     </div>
   );

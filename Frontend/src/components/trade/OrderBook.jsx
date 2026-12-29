@@ -3,6 +3,7 @@ import { fmtSize, lastPrice, priceSteps, withCommas } from "@/lib/marketData";
 
 // The live order book: asks above, the last price in the middle, bids below, each row's cumulative size drawn
 // as a depth bar. Three views (both sides, bids only, asks only) and a price-step grouping, as on an exchange.
+// Clicking a row hands its price to onPick (the order form's Limit price).
 
 const ROW = 20; // px
 const VIEWS = [
@@ -28,7 +29,7 @@ function ViewIcon({ view }) {
   );
 }
 
-function Side({ levels, side, rows, vd, maxCum }) {
+function Side({ levels, side, rows, vd, maxCum, onPick }) {
   let cum = 0;
   const shown = levels.slice(0, rows).map(([p, q]) => {
     cum += Number(q);
@@ -40,7 +41,12 @@ function Side({ levels, side, rows, vd, maxCum }) {
   return (
     <div className={`flex flex-col ${side === "ask" ? "justify-end" : ""}`} style={{ height: rows * ROW }}>
       {list.map(({ p, q, cum }) => (
-        <div key={p} className="relative grid grid-cols-3 items-center px-3 hover:bg-white/5" style={{ height: ROW }}>
+        <div
+          key={p}
+          className={`relative grid grid-cols-3 items-center px-3 hover:bg-white/5 ${onPick ? "cursor-pointer" : ""}`}
+          style={{ height: ROW }}
+          onClick={onPick ? () => onPick(p) : undefined}
+        >
           <div className={`absolute right-0 top-0 h-full ${bar}`} style={{ width: `${maxCum ? (cum / maxCum) * 100 : 0}%` }} />
           <span className={`relative ${color}`}>{withCommas(p)}</span>
           <span className="relative text-right text-[#eaecef]">{fmtSize(q, vd)}</span>
@@ -51,7 +57,7 @@ function Side({ levels, side, rows, vd, maxCum }) {
   );
 }
 
-const OrderBook = ({ stream, group, onGroup, rowsPerSide = 12 }) => {
+const OrderBook = ({ stream, group, onGroup, onPick, rowsPerSide = 12 }) => {
   const [view, setView] = useState("both");
   const { meta, book, ticker, status } = stream;
   const vd = meta?.sizeDecimals ?? 3;
@@ -113,7 +119,7 @@ const OrderBook = ({ stream, group, onGroup, rowsPerSide = 12 }) => {
         </div>
       ) : (
         <>
-          {view !== "bids" && <Side levels={asks} side="ask" rows={rows} vd={vd} maxCum={maxCum} />}
+          {view !== "bids" && <Side levels={asks} side="ask" rows={rows} vd={vd} maxCum={maxCum} onPick={onPick} />}
           <div className="flex items-center justify-between px-3 h-9">
             <span className={`text-base font-semibold ${dir > 0 ? "text-[#20b26c]" : dir < 0 ? "text-[#ef454a]" : "text-[#eaecef]"}`}>
               {withCommas(last)}
@@ -125,7 +131,7 @@ const OrderBook = ({ stream, group, onGroup, rowsPerSide = 12 }) => {
               </span>
             )}
           </div>
-          {view !== "asks" && <Side levels={bids} side="bid" rows={rows} vd={vd} maxCum={maxCum} />}
+          {view !== "asks" && <Side levels={bids} side="bid" rows={rows} vd={vd} maxCum={maxCum} onPick={onPick} />}
         </>
       )}
 
