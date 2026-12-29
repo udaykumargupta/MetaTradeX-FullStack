@@ -25,13 +25,19 @@ Facilitate smooth crypto transactions with a user-friendly buy and sell interfac
 ### Demo Trading
 Practise spot and perpetual futures trading with 10,000 play USDT at live market prices, from the same trade screen:
 - **Spot / Futures switch:** trade a coin's spot market or its USDT perpetual.
-- **Market orders at live prices:** a buy fills at the live best ask, a sell at the best bid.
-- **Long and short with leverage:** 1x to 50x, with initial margin, taker fees and an estimated liquidation price.
-- **Positions, holdings and history:** open positions with live P&L and a one-click market close, spot holdings with
-  average cost, and the order history with fees and realised P&L.
+- **Limit and market orders:** a market order fills at the live best ask (buy) or best bid (sell); a limit order waits
+  in Open Orders until the price reaches it, then fills at its own price with the maker fee. Post-only and
+  reduce-only are supported, and clicking a price in the order book puts it in the order form.
+- **Long and short with leverage:** 1x to 50x, with initial margin, maker and taker fees, and an estimated
+  liquidation price. Open orders hold margin like on an exchange, so the available balance reflects them.
+- **Take profit / stop loss:** set on a position or attached to an order; they close the whole position when the
+  last price reaches them.
+- **Positions, open orders, holdings and history:** live P&L, TP/SL editing, Market and Limit close, cancel or cancel
+  all, spot coins locked by sell orders, and the order history with order type, fees and realised P&L.
 - **Reset:** back to 10,000 USDT at any time.
 
-Orders are filled by the MetaTradeX backend and are never sent to an exchange.
+Orders are matched by the MetaTradeX backend, where a background matcher checks resting orders, TP/SL and
+liquidations every second. Nothing is ever sent to an exchange.
 
 ### Portfolio Management
 Equip your users with robust portfolio management tools to monitor investments and track performance.
