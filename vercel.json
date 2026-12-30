@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd Frontend && npm ci",
+  "buildCommand": "cd Frontend && VITE_API_URL=${VITE_API_URL:-/backend} npm run build",
+  "outputDirectory": "Frontend/dist",
+  "regions": ["bom1"],
+  "rewrites": [
+    { "source": "/backend", "destination": "/api/main" },
+    { "source": "/backend/:path*", "destination": "/api/main" },
+    { "source": "/((?!api/|backend(?:/|$)).*)", "destination": "/index.html" }
+  ]
+}

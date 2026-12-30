@@ -1,0 +1,12 @@
+# Not part of the Vercel deployment: the Java and Go services stay in the repository for reference only.
+Backend/
+MarketData/
+Postman Repository/
+target/
+**/node_modules
+Frontend/dist
+.env
+.env.*
+!.env.example
+**/.env
+.DS_Store

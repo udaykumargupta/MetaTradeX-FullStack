@@ -16,6 +16,11 @@ path = "src/lib.rs"
 name = "server"
 path = "src/bin/server.rs"
 
+# Vercel function. Vercel's Rust runtime builds every file in api/ as the [[bin]] of the same name.
+[[bin]]
+name = "main"
+path = "api/main.rs"
+
 [dependencies]
 tokio = { version = "1", features = ["full"] }
 axum = { version = "0.8", features = ["macros"] }
