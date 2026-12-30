@@ -9,6 +9,7 @@ pub mod auth;
 pub mod coins;
 pub mod demo;
 pub mod money;
+pub mod testnet;
 
 use axum::Router;
 
@@ -21,4 +22,5 @@ pub fn router() -> Router<AppState> {
         .merge(coins::router())
         .merge(money::router())
         .merge(demo::router())
+        .merge(testnet::router())
 }
