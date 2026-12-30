@@ -623,9 +623,9 @@ deliberate differences. The main ones:
 
 ## 17. Current limitations
 
-* **Not compiled on the development laptop.** The code is built and tested by GitHub Actions and by Vercel;
-  the first CI run may need small compile fixes. Commit the `Cargo.lock` CI uploads (artifact `Cargo.lock`)
-  to pin the crate versions Vercel builds with.
+* **Not compiled on the development laptop.** The code is built and tested by GitHub Actions (format, build,
+  tests against Postgres, clippy) and by Vercel. `Cargo.lock` is committed and CI builds with `--locked`, so
+  Vercel compiles the same crate versions; after changing dependencies, take the new lock file from a CI run.
 * **Per-instance state on Vercel**: caches, rate limits and code-guessing limits live in each function instance
   and reset on a cold start. CoinGecko's free rate limit can be hit from shared Vercel IPs on cold instances
   (set `COINGECKO_API_KEY` to raise it).
@@ -635,12 +635,10 @@ deliberate differences. The main ones:
 * **Codes never expire** (sign-in, verification and reset codes have no timestamp column, as in the Java app);
   the guessing limits are the only protection.
 * **Regions**: the function must run where Bybit serves (bom1 by default), and visitors in regions Bybit blocks
-  see "Market data offline" on the trade page (the stream runs in their browser).
+  see "Live market feed unavailable" on the trade page (the stream runs in their browser).
 * **Vercel's Rust runtime is in beta.**
 * **Testnet trading** needs `EXCHANGE_KEY_SECRET`; the testnet is region-blocked from some places too (502).
 * Stripe/Razorpay integrations follow the providers' REST docs but have not been run against live keys.
-* `/coins/search` in the frontend (`State/Coin/Action.js`) calls a relative URL without the API base, so the
-  search box does not reach the backend on Vercel (it was broken locally with the Java app as well).
 
 ## 18. Endpoint map (Java → Rust)
 
