@@ -17,7 +17,7 @@ import { saveAccount, savedAccount } from "@/lib/testnet";
 import { demoApi } from "@/lib/demo";
 
 // The coin's trade screen: the market header with a Spot / Futures switch, the chart, the live order book and
-// trades (from the MarketData service), the order form and, below, the user's orders in the coin. A coin with no
+// trades (streamed from Bybit's public feed), the order form and, below, the user's orders in the coin. A coin with no
 // exchange market keeps the CoinGecko chart and price and has no book. Signed in, the order form trades with
 // demo trading (play USDT at live prices, kept by the backend; never sent to an exchange) or the paper wallet.
 

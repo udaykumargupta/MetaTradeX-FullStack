@@ -1,15 +1,5 @@
-// The MarketData service (Go, ../MarketData): live order books, trades and tickers, and number formatting
-// shared by the trade screen's panels.
-
-export const MARKETDATA_URL = (import.meta.env.VITE_MARKETDATA_URL || "http://localhost:8095").replace(/\/+$/, "");
-
-export const streamUrl = ({ category, symbol, net }, group = 1) =>
-  `${MARKETDATA_URL}/v1/stream?${new URLSearchParams({
-    category,
-    symbol,
-    group: String(group),
-    ...(net === "testnet" ? { net } : {}),
-  })}`;
+// Number formatting shared by the trade screen's panels and the other pages (the live order books, trades and
+// tickers themselves come from lib/bybitStream.js).
 
 // "45386.40" → "45,386.40", keeping the decimals as sent.
 export const withCommas = (s) => {

@@ -115,7 +115,7 @@ const OrderBook = ({ stream, group, onGroup, onPick, rowsPerSide = 12 }) => {
 
       {!book ? (
         <div className="flex items-center justify-center text-[#71757a]" style={{ height: (rowsPerSide * 2 + 1) * ROW + 16 }}>
-          {status === "offline" ? "Market data service is offline" : "Loading order book…"}
+          {status === "offline" ? "Live market feed unavailable" : "Loading order book…"}
         </div>
       ) : (
         <>

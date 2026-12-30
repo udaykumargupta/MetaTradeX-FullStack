@@ -16,7 +16,7 @@ const RecentTrades = ({ stream, rows = 30 }) => {
       </div>
       {trades.length === 0 && (
         <div className="py-10 text-center text-[#71757a]">
-          {status === "offline" ? "Market data service is offline" : "Waiting for trades…"}
+          {status === "offline" ? "Live market feed unavailable" : "Waiting for trades…"}
         </div>
       )}
       {trades.slice(0, rows).map((t) => (

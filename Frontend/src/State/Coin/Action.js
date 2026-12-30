@@ -107,7 +107,7 @@ export const fetchMarketChart =
     dispatch({ type: SEARCH_COIN_REQUEST });
   
     try {
-      const response = await axios.get(`/coins/search?q=${keyword}`);
+      const response = await api.get("/coins/search", { params: { q: keyword } });
   
       dispatch({ type: SEARCH_COIN_SUCCESS, payload: response.data });
   
