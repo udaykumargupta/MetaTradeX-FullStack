@@ -5,11 +5,13 @@
 //! method, and module routers must not set a `fallback` (the app sets one in `crate::app`). Paths use axum
 //! 0.8 syntax: `/api/orders/{orderId}`.
 
+pub mod auth;
+
 use axum::Router;
 
 use crate::state::AppState;
 
 /// All module routes.
 pub fn router() -> Router<AppState> {
-    Router::new()
+    Router::new().merge(auth::router())
 }
