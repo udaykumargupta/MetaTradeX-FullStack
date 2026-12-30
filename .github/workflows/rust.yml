@@ -1,0 +1,92 @@
+name: rust-backend
+
+on:
+  push:
+    branches:
+      - rust-backend
+      - "ci/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: metatradex
+          POSTGRES_PASSWORD: metatradex
+          POSTGRES_DB: metatradex_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U metatradex"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CARGO_TERM_COLOR: always
+      # Test-only values: the database is the throwaway service container above, the secrets are not secrets.
+      DATABASE_URL: postgres://metatradex:metatradex@localhost:5432/metatradex_test
+      JWT_SECRET: ci-only-jwt-secret-ci-only-jwt-secret-0123456789
+      MARKET_PROVIDER: mock
+      CRON_SECRET: ci-only-cron-secret
+      DEMO_MATCHER_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Build
+        run: cargo build --all-targets --locked
+
+      # Unit tests next to the code plus tests/api.rs (the whole router against the Postgres service above with
+      # the mock market). Tests that need the database skip themselves when DATABASE_URL is unset.
+      - name: Test
+        run: cargo test --all-targets --locked -- --nocapture
+
+      - name: Clippy (not blocking)
+        continue-on-error: true
+        run: cargo clippy --all-targets --locked
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      # The Bybit stream/book unit tests, on Node's built-in runner (no extra packages).
+      - name: Unit tests
+        run: node --test src/lib/bybitStream.test.js
+
+      - name: Build
+        env:
+          VITE_API_URL: /backend
+        run: npm run build

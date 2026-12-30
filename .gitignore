@@ -1,2 +1,10 @@
 Frontend/.env
 Backend/.env
+# Rust backend
+/target/
+.env
+.env.*
+!.env.example
+.vercel
+# Local-only launcher with machine-specific settings
+Backend/run-local.sh
