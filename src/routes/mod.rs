@@ -7,6 +7,7 @@
 
 pub mod auth;
 pub mod coins;
+pub mod money;
 
 use axum::Router;
 
@@ -14,5 +15,8 @@ use crate::state::AppState;
 
 /// All module routes.
 pub fn router() -> Router<AppState> {
-    Router::new().merge(auth::router()).merge(coins::router())
+    Router::new()
+        .merge(auth::router())
+        .merge(coins::router())
+        .merge(money::router())
 }
